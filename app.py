@@ -1158,7 +1158,9 @@ def _make_ahsp(
     upah: List[Dict[str, Any]],
     bahan: List[Dict[str, Any]],
     langkah_kerja: List[str],
-    rekomendasi: str
+    rekomendasi: str,
+    keterangan: str = "",
+    penyebab: Optional[List[str]] = None
 ) -> Dict[str, Any]:
     """Menyusun item AHSP terstandar dengan kalkulasi HSP otomatis dari rincian upah + bahan + overhead 15%."""
     subtotal_upah = sum(float(u["koef"]) * float(u["harga_satuan"]) for u in upah)
@@ -1178,13 +1180,26 @@ def _make_ahsp(
         "subtotal_upah": int(round(subtotal_upah)),
         "subtotal_bahan": int(round(subtotal_bahan)),
         "overhead_15": int(round(overhead)),
-        "jenis_kerusakan": f"{sub_kerusakan} pada {elemen_terkait}",
+        "jenis_kerusakan": (
+            sub_kerusakan
+            if (
+                not is_struktural
+                and (
+                    elemen_terkait.lower() in sub_kerusakan.lower()
+                    or " pada " in sub_kerusakan.lower()
+                    or any(w in sub_kerusakan.lower() for w in ("dinding", "plafon", "lantai", "atap", "pintu", "jendela", "kusen", "keramik", "genteng", "talang", "nok", "plint", "kaca", "karet"))
+                )
+            )
+            else f"{sub_kerusakan} pada {elemen_terkait}"
+        ),
         "tingkat_keparahan": tingkat_keparahan,
         "bobot_fisik": bobot_fisik,
         "bobot_fungsi": bobot_fungsi,
         "is_struktural": is_struktural,
         "koefisien_upah": upah,
         "koefisien_bahan": bahan,
+        "keterangan": keterangan,
+        "penyebab": penyebab or [],
         "langkah_kerja": langkah_kerja,
         "rekomendasi": rekomendasi,
     }
@@ -1204,38 +1219,51 @@ class AHSPKnowledgeBase:
 
     OBJEK_INSPEKSI_MAP = {
         "Arsitektur - Dinding dan Partisi": [
-            "Retak rambut",
+            "Retak rambut pada dinding",
+            "Lapisan dinding rusak",
             "Pengelupasan cat",
             "Cat menggelembung",
-            "Jamur",
+            "Dinding lembap dan berjamur",
+            "Keramik dinding pecah atau lepas",
+            "Nat keramik dinding rusak",
         ],
         "Arsitektur - Plafon": [
-            "Kebocoran",
-            "Jamur",
-            "Retak",
-            "Rusak",
+            "Plafon kotor dan berjamur",
+            "Plafon retak",
+            "Plafon berlubang",
+            "Cat plafon mengelupas",
+            "Rangka plafon berkarat",
+            "Lis plafon lepas atau rusak",
         ],
         "Arsitektur - Pintu dan Jendela": [
-            "Kotor",
-            "Pelapukan",
-            "Karat",
-            "Kaca retak",
-            "Sealent",
+            "Pintu dan jendela kotor",
+            "Kusen kayu mengalami pelapukan",
+            "Kusen atau rangka besi berkarat",
+            "Kaca jendela retak atau pecah",
+            "Sealant kaca rusak atau terlepas",
+            "Cat kusen mengelupas",
+            "Karet jendela rusak",
         ],
         "Arsitektur - Lantai": [
-            "Pecah",
-            "Retak",
-            "Kotor",
-            "Berjamur",
-            "Popping",
-            "Gumpil",
+            "Keramik lantai pecah",
+            "Keramik lantai retak",
+            "Lantai kotor atau berjamur",
+            "Lantai mengalami popping (terangkat)",
+            "Permukaan keramik gumpil",
+            "Nat keramik rusak atau terkelupas",
+            "Keramik lantai lepas",
+            "Lantai mengalami rembesan atau lembap",
+            "Plint lantai pecah atau lepas",
+            "Lapisan finishing lantai terkelupas",
         ],
         "Arsitektur - Atap": [
-            "Bocor",
-            "Pecah",
-            "Karat",
-            "Kotor",
-            "Jamur",
+            "Atap mengalami kebocoran",
+            "Genteng pecah atau retak",
+            "Penutup atap berkarat",
+            "Atap kotor dan berjamur",
+            "Nok atau bubungan atap rusak",
+            "Talang air atap bocor",
+            "Rangka atap mengalami korosi",
         ],
         "Struktur - Balok Beton Bertulang": [
             "Retak Struktur (Crack)",
@@ -1255,14 +1283,14 @@ class AHSPKnowledgeBase:
     }
 
     CATALOG = {
-        # ARSITEKTUR 1: DINDING DAN PARTISI
+        # ARSITEKTUR 1: DINDING DAN PARTISI (7 Item Sesuai Daftar Kerusakan Arsitektur Gedung Perkuliahan)
         "A.4.4.1.25.JT": _make_ahsp(
             kode="A.4.4.1.25.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Dinding dan Partisi",
             elemen_terkait="Dinding dan Partisi",
-            sub_kerusakan="Retak rambut",
-            nama="Perbaikan Retak Rambut Dinding dengan Mortar Polimer & Acian Elastis",
+            sub_kerusakan="Retak rambut pada dinding",
+            nama="Perbaikan retak rambut menggunakan dempul dinding",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.70,
@@ -1275,19 +1303,71 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Polymer Modified Mortar / Filler Elastis", "koef": 1.250, "satuan": "kg", "harga_satuan": 16500},
-                {"bahan": "Sealant Elastomeric Polyurethane", "koef": 0.350, "satuan": "tube", "harga_satuan": 55000},
-                {"bahan": "Bonding Agent Adhesive", "koef": 0.150, "satuan": "liter", "harga_satuan": 48000},
-                {"bahan": "Cat Dasar & Finishing Tembok", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
+                {"bahan": "Dempul Dinding / Polymer Filler", "koef": 1.250, "satuan": "kg", "harga_satuan": 16500},
+                {"bahan": "Cat Dasar (Primer Sealer)", "koef": 0.140, "satuan": "liter", "harga_satuan": 62000},
+                {"bahan": "Cat Finishing Dinding", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
+                {"bahan": "Kertas Amplas & Kape", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+            ],
+            keterangan="Retakan tipis menyerupai garis rambut pada permukaan dinding.",
+            penyebab=[
+                "Penyusutan material plesteran atau acian saat proses pengeringan.",
+                "Perubahan suhu dan kelembapan lingkungan.",
+                "Komposisi campuran mortar yang kurang tepat.",
+                "Pelaksanaan pekerjaan acian kurang tepat."
             ],
             langkah_kerja=[
-                "Bersihkan celah retak rambut dinding dari debu dan plesteran rapuh menggunakan sikat kawat dan kuas bersih.",
-                "Buka alur celah retak membentuk alur huruf V (V-groove) selebar 3-5 mm memakai pahat atau scraper.",
-                "Oleskan cairan bonding agent pada alur retak sebagai lapis pengikat material baru.",
-                "Isi dan rapatkan celah menggunakan mortar polimer / filler elastis hingga rata dengan bidang dinding eksisting.",
-                "Amplas halus permukaan setelah kering, lalu lapisi cat dasar dan cat finishing 2 lapis sesuai warna awal."
+                "Bersihkan permukaan dinding di sekitar retakan dari debu dan kotoran.",
+                "Kerok sedikit bagian retakan menggunakan kape agar dempul dapat melekat dengan baik.",
+                "Aplikasikan dempul dinding pada bagian retakan menggunakan kape hingga terisi merata.",
+                "Tunggu hingga dempul mengering.",
+                "Amplas permukaan dempul hingga rata dan halus dengan permukaan dinding di sekitarnya.",
+                "Bersihkan debu hasil pengamplasan.",
+                "Aplikasikan cat dasar apabila diperlukan, kemudian lakukan pengecatan ulang hingga permukaan dinding tampak seragam."
             ],
-            rekomendasi="Pantau area retakan secara berkala jika muncul berulang untuk memastikan bukan retak geser akibat penurunan tanah fondasi."
+            rekomendasi="Pantau area retakan secara berkala jika muncul berulang untuk memastikan bukan retak geser akibat penurunan struktur."
+        ),
+        "A.4.4.1.27.JT": _make_ahsp(
+            kode="A.4.4.1.27.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Dinding dan Partisi",
+            elemen_terkait="Dinding dan Partisi",
+            sub_kerusakan="Lapisan dinding rusak",
+            nama="Pembongkaran dan perbaikan acian dan plesteran",
+            satuan="m2",
+            tingkat_keparahan="Sedang",
+            bobot_fisik=0.85,
+            bobot_fungsi=0.55,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.220, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Batu", "koef": 0.180, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.018, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Mortar Plester Dinding", "koef": 14.000, "satuan": "kg", "harga_satuan": 3200},
+                {"bahan": "Mortar Acian Dinding", "koef": 4.000, "satuan": "kg", "harga_satuan": 4500},
+                {"bahan": "Cat Dasar & Cat Finishing Dinding", "koef": 0.300, "satuan": "kg", "harga_satuan": 42000},
+            ],
+            keterangan="Pengelupasan, retak, terlepas, atau kerusakan pada lapisan permukaan dinding.",
+            penyebab=[
+                "Kualitas campuran material acian atau plesteran kurang baik.",
+                "Daya rekat antara lapisan acian, plesteran, dan pasangan bata kurang optimal.",
+                "Adanya rembesan air atau kelembapan berlebih pada dinding.",
+                "Permukaan dasar dinding tidak dibersihkan sebelum pekerjaan pelapisan."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi lapisan dinding untuk mengetahui tingkat dan kedalaman kerusakan.",
+                "Identifikasi apakah kerusakan terjadi pada lapisan acian atau pada plesteran.",
+                "Tandai bagian dinding yang mengalami kerusakan.",
+                "Kupas atau bongkar lapisan yang rusak.",
+                "Bersihkan permukaan dari sisa material, debu, dan kotoran.",
+                "Periksa kondisi lapisan dasar serta perbaiki sumber kerusakan seperti rembesan air apabila ditemukan.",
+                "Lakukan perbaikan sesuai jenis kerusakan: (a) Kerusakan lapisan acian: Aplikasikan kembali mortar acian pada bagian yang telah dikupas, kemudian ratakan hingga halus; (b) Kerusakan lapisan plesteran: Aplikasikan mortar plester pada bagian yang telah dibongkar, ratakan menggunakan jidar dan roskam, kemudian lakukan pengacian setelah plesteran cukup kering.",
+                "Tunggu lapisan perbaikan hingga kering.",
+                "Aplikasikan cat dasar dan pengecatan ulang hingga tampilan dinding seragam."
+            ],
+            rekomendasi="Pastikan permukaan dasar dibersihkan dan sumber rembesan diperbaiki sebelum pengaplikasian mortar plester atau acian baru."
         ),
         "A.4.7.1.04.JT": _make_ahsp(
             kode="A.4.7.1.04.JT",
@@ -1295,7 +1375,7 @@ class AHSPKnowledgeBase:
             kategori="Arsitektur - Dinding dan Partisi",
             elemen_terkait="Dinding dan Partisi",
             sub_kerusakan="Pengelupasan cat",
-            nama="Pengerokan Cat Mengelupas, Plamir Akrilik & Pengecatan Ulang Dinding 2 Lapis",
+            nama="Pengerokan lapisan cat lama dan pengecatan ulang",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.55,
@@ -1313,14 +1393,24 @@ class AHSPKnowledgeBase:
                 {"bahan": "Cat Tembok Akrilik Bermutu", "koef": 0.300, "satuan": "kg", "harga_satuan": 42000},
                 {"bahan": "Kertas Amplas & Kape Scrap", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
             ],
-            langkah_kerja=[
-                "Kerok seluruh lapisan cat lama yang mengelupas dan rapuh memakai kape besi sampai mencapai lapisan acian yang padat.",
-                "Amplas permukaan dinding agar pori terbuka dan bersihkan sisa serbuk kapur dengan lap lembab.",
-                "Lapisi 1 lapis Alkali-Resisting Primer Sealer untuk menstabilkan pH acian dinding dan memperkuat daya rekat cat.",
-                "Tutup bagian dinding yang tidak rata dengan plamir akrilik tipis, lalu amplas rata setelah kering.",
-                "Aplikasikan cat tembok akrilik 2 lapis secara menyilang dengan jeda waktu pengeringan minimal 2 jam antar lapis."
+            keterangan="Terlepas atau mengelupasnya lapisan cat sehingga permukaan di bawahnya terlihat.",
+            penyebab=[
+                "Permukaan dinding kotor atau berdebu sebelum dilakukan pengecatan.",
+                "Pengecatan dilakukan pada permukaan dinding yang masih lembap.",
+                "Kualitas cat yang digunakan kurang baik.",
+                "Tidak menggunakan cat dasar (primer) sesuai kebutuhan.",
+                "Daya rekat antara lapisan cat dan permukaan dinding kurang optimal."
             ],
-            rekomendasi="Pastikan kelembapan dinding < 16% sebelum pengecatan ulang agar cat baru tidak kembali terkelupas."
+            langkah_kerja=[
+                "Periksa kondisi lapisan cat dan penyebab pengelupasan.",
+                "Perbaiki sumber kelembapan atau rembesan apabila ditemukan, lalu tunggu hingga dinding kering.",
+                "Kerok bagian cat yang mengelupas menggunakan kape.",
+                "Amplas permukaan hingga rata.",
+                "Bersihkan sisa cat, debu, dan kotoran.",
+                "Pastikan permukaan dinding kering dan bersih.",
+                "Aplikasikan cat dasar dan pengecatan ulang hingga tampilan dinding seragam."
+            ],
+            rekomendasi="Pastikan permukaan dinding bersih dan benar-benar kering serta gunakan cat dasar (primer) sebelum pengecatan ulang."
         ),
         "A.4.7.1.06.JT": _make_ahsp(
             kode="A.4.7.1.06.JT",
@@ -1328,7 +1418,7 @@ class AHSPKnowledgeBase:
             kategori="Arsitektur - Dinding dan Partisi",
             elemen_terkait="Dinding dan Partisi",
             sub_kerusakan="Cat menggelembung",
-            nama="Perbaikan Cat Menggelembung (Blistering) dengan Sealer Anti Lembab",
+            nama="Pengerokan lapisan cat yang menggelembung dan pengecatan ulang",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.65,
@@ -1346,22 +1436,32 @@ class AHSPKnowledgeBase:
                 {"bahan": "Cat Dinding Breathable Acrylic", "koef": 0.300, "satuan": "kg", "harga_satuan": 48000},
                 {"bahan": "Kertas Amplas Halus Grid 180", "koef": 0.300, "satuan": "lbr", "harga_satuan": 6000},
             ],
-            langkah_kerja=[
-                "Kupas dan kerok area gelembung cat secara menyeluruh hingga tidak ada gelembung udara atau kantong uap air tersisa.",
-                "Periksa dan hentikan sumber rembesan air (pipa bocor, talang, atau kapilaritas dinding luar).",
-                "Biarkan dinding mengering sempurna (24-48 jam) sebelum pelapisan dasar dilakukan.",
-                "Oleskan 1-2 lapis cat dasar damp-proof sealer sebagai penghalang uap air dan garam alkali.",
-                "Ratakan dengan acian tipis jika perlu, lalu cat ulang 2 lapis menggunakan cat tembok tipe breathable."
+            keterangan="Lapisan cat membentuk gelembung atau tonjolan pada dinding.",
+            penyebab=[
+                "Adanya kelembapan atau rembesan air dari dalam dinding.",
+                "Pengecatan dilakukan pada permukaan dinding yang belum kering.",
+                "Terperangkapnya udara atau uap air di bawah lapisan cat.",
+                "Penggunaan jenis cat yang tidak sesuai dengan kondisi permukaan."
             ],
-            rekomendasi="Jika gelembung berada di dinding bawah dekat lantai, periksa lapisan trasraam / sumber rembesan air tanah."
+            langkah_kerja=[
+                "Periksa kondisi cat yang menggelembung dan identifikasi penyebab kerusakannya.",
+                "Perbaiki sumber rembesan atau kebocoran apabila ditemukan.",
+                "Tunggu hingga permukaan dinding kering.",
+                "Kerok bagian cat yang menggelembung menggunakan kape.",
+                "Amplas permukaan hingga rata.",
+                "Bersihkan sisa cat, debu, dan kotoran.",
+                "Pastikan permukaan dinding kering dan bersih.",
+                "Aplikasikan cat dasar dan pengecatan ulang hingga tampilan dinding seragam."
+            ],
+            rekomendasi="Atasi sumber rembesan atau uap air terlebih dahulu agar cat baru tidak kembali terangkat membentuk gelembung."
         ),
         "A.4.7.1.08.JT": _make_ahsp(
             kode="A.4.7.1.08.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Dinding dan Partisi",
             elemen_terkait="Dinding dan Partisi",
-            sub_kerusakan="Jamur",
-            nama="Pembersihan Jamur Dinding, Fungicidal Wash & Pengecatan Anti Jamur",
+            sub_kerusakan="Dinding lembap dan berjamur",
+            nama="Pembersihan jamur dan pelapisan antijamur pada permukaan dinding",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.50,
@@ -1374,61 +1474,125 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Fungicidal Wash Anti Jamur", "koef": 0.250, "satuan": "liter", "harga_satuan": 52000},
-                {"bahan": "Alkali-Resisting Sealer Primer", "koef": 0.120, "satuan": "liter", "harga_satuan": 62000},
-                {"bahan": "Cat Tembok Anti-Fungal / Anti Jamur", "koef": 0.300, "satuan": "kg", "harga_satuan": 54000},
+                {"bahan": "Cairan Pembersih Antijamur", "koef": 0.250, "satuan": "liter", "harga_satuan": 52000},
+                {"bahan": "Cairan Pelapis Antijamur & Sealer", "koef": 0.150, "satuan": "liter", "harga_satuan": 65000},
+                {"bahan": "Cat Tembok Anti Jamur", "koef": 0.300, "satuan": "kg", "harga_satuan": 54000},
+            ],
+            keterangan="Bercak hitam, kehijauan, atau keabu-abuan pada permukaan dinding akibat pertumbuhan jamur.",
+            penyebab=[
+                "Sirkulasi udara dalam ruangan kurang baik.",
+                "Tingkat kelembapan ruangan tinggi.",
+                "Adanya rembesan air atau kebocoran pada dinding.",
+                "Kurangnya paparan sinar matahari."
             ],
             langkah_kerja=[
-                "Sikat dan bersihkan koloni jamur serta lumut secara kering/lembab menggunakan sikat nilon kaku.",
-                "Semprotkan atau kuaskan larutan fungicidal wash merata ke seluruh area berjamur hingga jarak 30 cm di sekitarnya, diamkan 24 jam.",
-                "Bilas dengan air bersih, lalu keringkan permukaan dinding hingga benar-benar kering.",
-                "Aplikasikan 1 lapis primer sealer penahan alkali untuk menutup pori-pori permukaan.",
-                "Cat ulang sebanyak 2 lapis menggunakan cat tembok berformulasi anti jamur dan anti lumut."
+                "Periksa kondisi dinding dan identifikasi penyebab kelembapan serta pertumbuhan jamur.",
+                "Perbaiki sumber kelembapan, seperti kebocoran atau rembesan air apabila ditemukan.",
+                "Pastikan sirkulasi udara memadai dan tunggu hingga permukaan dinding benar-benar kering.",
+                "Bersihkan bagian yang berjamur menggunakan cairan pembersih antijamur.",
+                "Kerok cat yang rusak atau mengelupas, lalu bersihkan sisa cat, jamur, dan debu.",
+                "Pastikan permukaan dinding bersih dan kering.",
+                "Aplikasikan cairan pelapis antijamur.",
+                "Aplikasikan cat dasar dan pengecatan ulang hingga tampilan dinding seragam."
             ],
-            rekomendasi="Tingkatkan sirkulasi udara / ventilasi ruangan atau pasang exhaust fan pada ruangan lembab untuk mencegah pertumbuhan spora ulang."
+            rekomendasi="Tingkatkan sirkulasi udara / ventilasi ruangan serta perbaiki sumber kebocoran guna mencegah pertumbuhan jamur berulang."
         ),
-
-        # ARSITEKTUR 2: PLAFON
-        "A.4.5.1.12.JT": _make_ahsp(
-            kode="A.4.5.1.12.JT",
+        "A.4.4.3.20.JT": _make_ahsp(
+            kode="A.4.4.3.20.JT",
             bidang="Arsitektur",
-            kategori="Arsitektur - Plafon",
-            elemen_terkait="Plafon",
-            sub_kerusakan="Kebocoran",
-            nama="Perbaikan Plafon Terdampak Kebocoran, Water-Stain Sealer & Penggantian Panel",
+            kategori="Arsitektur - Dinding dan Partisi",
+            elemen_terkait="Dinding dan Partisi",
+            sub_kerusakan="Keramik dinding pecah atau lepas",
+            nama="Pembongkaran dan penggantian keramik dinding",
             satuan="m2",
             tingkat_keparahan="Sedang",
-            bobot_fisik=0.85,
-            bobot_fungsi=0.70,
+            bobot_fisik=0.80,
+            bobot_fungsi=0.55,
             is_struktural=False,
             upah=[
-                {"tenaga": "Pekerja", "koef": 0.120, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Tukang Plafon", "koef": 0.140, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
-                {"tenaga": "Kepala Tukang", "koef": 0.014, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
-                {"tenaga": "Mandor", "koef": 0.006, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+                {"tenaga": "Pekerja", "koef": 0.240, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.220, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.022, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Panel Plafon Moisture-Resistant 9 mm", "koef": 0.364, "satuan": "lbr", "harga_satuan": 108000},
-                {"bahan": "Sekrup Drywall Anti Karat", "koef": 16.000, "satuan": "buah", "harga_satuan": 300},
-                {"bahan": "Compound Joint & Stain-Blocking Primer", "koef": 0.350, "satuan": "kg", "harga_satuan": 45000},
-                {"bahan": "Cat Plafon Matte", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
+                {"bahan": "Keramik Dinding Pengganti", "koef": 1.050, "satuan": "m2", "harga_satuan": 115000},
+                {"bahan": "Perekat Keramik Dinding (Tile Adhesive)", "koef": 5.000, "satuan": "kg", "harga_satuan": 4800},
+                {"bahan": "Bahan Pengisi Nat Keramik", "koef": 0.550, "satuan": "kg", "harga_satuan": 18000},
+            ],
+            keterangan="Keramik mengalami retak, pecah, atau terlepas dari permukaan dinding.",
+            penyebab=[
+                "Benturan benda keras terhadap permukaan keramik.",
+                "Penggunaan perekat keramik yang kurang baik.",
+                "Pemasangan keramik tidak sesuai prosedur.",
+                "Kondisi lapisan dasar dinding yang tidak rata atau kurang kuat."
             ],
             langkah_kerja=[
-                "Bongkar bagian panel plafon yang basah, lembek, atau bernoda bocor untuk membuka akses pengecekan sumber air.",
-                "Perbaiki dan pastikan sumber kebocoran dari atap, dak beton, atau pipa utilitas di atas plafon telah tuntas kering.",
-                "Periksa kondisi rangka hollow penggantung dari korosi, perkuat atau ganti batang rangka yang berkarat.",
-                "Pasang panel plafon tahan lembab baru dengan sekrup drywall jarak tiap 20 cm.",
-                "Tutup nat sambungan dengan compound + paper tape, aplikasikan stain-blocker primer, dan cat ulang plafon 2 lapis."
+                "Periksa dan tandai keramik yang mengalami kerusakan.",
+                "Bongkar keramik yang retak, pecah, atau terlepas menggunakan palu.",
+                "Bersihkan sisa perekat dan material yang menempel pada permukaan dinding.",
+                "Periksa kondisi lapisan dasar dinding dan lakukan perbaikan apabila terdapat kerusakan.",
+                "Aplikasikan perekat pada permukaan dinding menggunakan roskam bergerigi.",
+                "Pasang keramik pengganti dengan ukuran dan motif yang sesuai dengan keramik sebelumnya.",
+                "Gunakan spacer agar jarak antar keramik seragam.",
+                "Pastikan posisi keramik rata dan sejajar dengan permukaan keramik di sekitarnya.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah antar keramik menggunakan nat keramik.",
+                "Bersihkan sisa nat pada permukaan keramik dan periksa hasil pemasangan."
             ],
-            rekomendasi="Jangan memasang plafon baru sebelum sumber kebocoran di atas plafon dipastikan kering dan teruji tidak menetes lagi."
+            rekomendasi="Gunakan perekat keramik berkualitas dengan roskam bergerigi serta spacer nat agar daya rekat merata dan sejajar."
         ),
+        "A.4.4.3.22.JT": _make_ahsp(
+            kode="A.4.4.3.22.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Dinding dan Partisi",
+            elemen_terkait="Dinding dan Partisi",
+            sub_kerusakan="Nat keramik dinding rusak",
+            nama="Pengisian ulang nat keramik",
+            satuan="m2",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.45,
+            bobot_fungsi=0.30,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.080, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.090, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Bahan Pengisi Nat Keramik (Tile Grout)", "koef": 0.500, "satuan": "kg", "harga_satuan": 24000},
+                {"bahan": "Spons Pembersih & Alat Pengisi Nat", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
+            ],
+            keterangan="Material pengisi celah antar keramik mengalami kerusakan, terkikis atau terlepas.",
+            penyebab=[
+                "Kualitas bahan pengisi nat kurang baik.",
+                "Pengisian nat tidak sempurna.",
+                "Pergerakan atau getaran pada dinding.",
+                "Paparan air dan kelembapan secara terus-menerus.",
+                "Usia pemakaian nat yang menyebabkan penurunan kualitas material."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi nat dan tandai bagian yang mengalami keretakan, pengikisan, atau terlepas.",
+                "Kerok nat lama yang rusak menggunakan alat pengikis nat.",
+                "Bersihkan celah nat dari sisa nat, debu dan kotoran.",
+                "Siapkan bahan pengisi nat keramik.",
+                "Masukkan bahan nat ke dalam celah menggunakan alat pengisi nat.",
+                "Pastikan seluruh celah terisi penuh.",
+                "Bersihkan sisa nat pada permukaan keramik menggunakan spons lembap.",
+                "Tunggu hingga nat mengering dan mengeras.",
+                "Periksa hasil pengisian untuk memastikan seluruh celah tertutup rapat dan permukaan nat rata."
+            ],
+            rekomendasi="Gunakan nat keramik tahan air/lembap khususnya pada dinding area basah agar celah tidak mudah terkikis."
+        ),
+
+        # ARSITEKTUR 2: PLAFON (6 Item Sesuai Daftar Kerusakan Arsitektur Gedung Perkuliahan)
         "A.4.5.1.14.JT": _make_ahsp(
             kode="A.4.5.1.14.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Plafon",
             elemen_terkait="Plafon",
-            sub_kerusakan="Jamur",
-            nama="Pembersihan Plafon Berjamur, Fungicidal Treatment & Pengecatan Plafon",
+            sub_kerusakan="Plafon kotor dan berjamur",
+            nama="Pembersihan jamur dan pengecatan ulang",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.55,
@@ -1441,26 +1605,36 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih Jamur (Fungicidal)", "koef": 0.200, "satuan": "liter", "harga_satuan": 52000},
-                {"bahan": "Stain-Blocking Sealer Primer", "koef": 0.150, "satuan": "liter", "harga_satuan": 68000},
+                {"bahan": "Cairan Pembersih Antijamur", "koef": 0.200, "satuan": "liter", "harga_satuan": 52000},
+                {"bahan": "Cat Dasar (Primer Sealer)", "koef": 0.150, "satuan": "liter", "harga_satuan": 68000},
                 {"bahan": "Cat Plafon Anti Jamur", "koef": 0.280, "satuan": "kg", "harga_satuan": 48000},
             ],
-            langkah_kerja=[
-                "Siapkan perancah (scaffolding) dan lindungi perabot lantai di bawah area kerja dengan plastik terpal.",
-                "Bersihkan bercak jamur pada permukaan plafon dengan kain lembab bercampur larutan fungisida.",
-                "Keringkan permukaan plafon secara alami dengan ventilasi terbuka.",
-                "Lapisi 1 lapis stain-blocking primer untuk mencegah noda kuning dan spora jamur menembus cat baru.",
-                "Cat ulang permukaan plafon 2 lapis memakai cat plafon anti jamur."
+            keterangan="Ditandai bercak kecokelatan, noda air, atau pertumbuhan jamur pada permukaan plafon.",
+            penyebab=[
+                "Kebocoran pada penutup atap atau genteng.",
+                "Kerusakan lapisan kedap air (waterproofing).",
+                "Kebocoran instalasi pipa air di atas plafon.",
+                "Sirkulasi udara yang kurang baik sehingga kelembapan meningkat."
             ],
-            rekomendasi="Periksa apakah plafon memiliki kondensasi dari ducting AC atau kelembapan ruang atap yang kurang berventilasi."
+            langkah_kerja=[
+                "Periksa kondisi plafon dan identifikasi sumber kebocoran.",
+                "Perbaiki sumber kebocoran pada atap atau instalasi pipa apabila ditemukan.",
+                "Keringkan bagian plafon yang terkena air hingga tidak lembap.",
+                "Bongkar dan ganti papan plafon yang rusak parah, lapuk, atau menggembung akibat air.",
+                "Bersihkan bagian plafon yang berjamur menggunakan cairan pembersih antijamur.",
+                "Kerok lapisan cat yang mengelupas atau rusak menggunakan kape.",
+                "Bersihkan permukaan plafon dari sisa cat, jamur, debu, dan kotoran.",
+                "Aplikasikan cat dasar dan pengecatan ulang pada plafon."
+            ],
+            rekomendasi="Perbaiki terlebih dahulu sumber kebocoran atap atau instalasi pipa sebelum melakukan pengecatan ulang plafon."
         ),
         "A.4.5.1.16.JT": _make_ahsp(
             kode="A.4.5.1.16.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Plafon",
             elemen_terkait="Plafon",
-            sub_kerusakan="Retak",
-            nama="Perbaikan Retak Sambungan Plafon dengan Textile Tape & Compound",
+            sub_kerusakan="Plafon retak",
+            nama="Penambalan dan perbaikan retakan plafon menggunakan dempul atau compound",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.65,
@@ -1473,27 +1647,36 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Gypsum Joint Compound (Tepung Kompon)", "koef": 0.650, "satuan": "kg", "harga_satuan": 16000},
-                {"bahan": "Fiberglass Mesh / Cotton Tape", "koef": 1.200, "satuan": "m'", "harga_satuan": 3500},
-                {"bahan": "Sekrup Drywall Tambahan", "koef": 10.000, "satuan": "buah", "harga_satuan": 300},
-                {"bahan": "Cat Plafon Matte", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
+                {"bahan": "Dempul / Gypsum Joint Compound", "koef": 0.650, "satuan": "kg", "harga_satuan": 16000},
+                {"bahan": "Perban Sambungan (Joint Tape)", "koef": 1.200, "satuan": "m'", "harga_satuan": 3500},
+                {"bahan": "Cat Dasar & Cat Plafon", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
+            ],
+            keterangan="Muncul garis retakan pada permukaan plafon.",
+            penyebab=[
+                "Penyusutan material plafon akibat perubahan suhu dan kelembapan.",
+                "Pergerakan atau getaran pada rangka plafon.",
+                "Sambungan antar papan plafon kurang kuat.",
+                "Kesalahan dalam proses pemasangan plafon."
             ],
             langkah_kerja=[
-                "Buka alur retakan sambungan plafon berbentuk V dan bersihkan sisa kompon lama yang terlepas.",
-                "Tambahkan sekrup drywall di sisi kiri-kanan sambungan bila panel terasa goyang pada rangka hollow.",
-                "Tempelkan fiberglass mesh tape atau paper tape tepat di atas alur retakan.",
-                "Aplikasikan kompon gypsum 2-3 lapis bertahap (tipis lalu melebar) hingga sambungan rata sempurna.",
-                "Amplas halus dengan grid 180-220 setelah kering, lalu cat ulang plafon agar warna seragam."
+                "Periksa kondisi plafon dan identifikasi bagian yang mengalami retakan.",
+                "Bersihkan debu dan kotoran di sekitar retakan.",
+                "Kerok sedikit bagian retakan agar bahan penambal dapat melekat dengan baik.",
+                "Untuk retak rambut, aplikasikan dempul menggunakan kape hingga terisi merata. Untuk retak pada sambungan papan gipsum, pasang perban sambungan (joint tape), lalu tutup dengan compound.",
+                "Tunggu hingga dempul atau compound mengering.",
+                "Amplas bagian yang telah ditambal hingga rata dan halus dengan permukaan plafon di sekitarnya.",
+                "Bersihkan debu hasil pengamplasan.",
+                "Aplikasikan cat dasar dan pengecatan ulang pada plafon."
             ],
-            rekomendasi="Gunakan compound elastis berdaya rekat tinggi dan pastikan jarak penggantung rangka plafon sesuai standar (maks. 60 cm)."
+            rekomendasi="Gunakan joint tape pada retakan sambungan antar papan gipsum dan pastikan rangka penggantung terpasang kaku."
         ),
         "A.4.5.1.07.JT": _make_ahsp(
             kode="A.4.5.1.07.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Plafon",
             elemen_terkait="Plafon",
-            sub_kerusakan="Rusak",
-            nama="Pembongkaran & Penggantian Penutup Plafon Gypsum/GRC + Rangka Hollow",
+            sub_kerusakan="Plafon berlubang",
+            nama="Pembongkaran dan penggantian bagian plafon yang berlubang",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.95,
@@ -1506,29 +1689,161 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Gypsum Board 9 mm / GRC 4 mm", "koef": 0.364, "satuan": "lbr", "harga_satuan": 88000},
-                {"bahan": "Rangka Hollow Galvanis 4x4 & 2x4 (Penggantian)", "koef": 1.200, "satuan": "m'", "harga_satuan": 18500},
-                {"bahan": "Sekrup Drywall 1 inch & Paku Ramset", "koef": 20.000, "satuan": "buah", "harga_satuan": 350},
-                {"bahan": "Compound, Textile Tape & Cat Plafon", "koef": 0.500, "satuan": "kg", "harga_satuan": 32000},
+                {"bahan": "Papan Plafon Pengganti (Gypsum/GRC)", "koef": 0.364, "satuan": "lbr", "harga_satuan": 88000},
+                {"bahan": "Sekrup / Pengikat Plafon", "koef": 20.000, "satuan": "buah", "harga_satuan": 350},
+                {"bahan": "Compound & Cat Plafon", "koef": 0.500, "satuan": "kg", "harga_satuan": 32000},
+            ],
+            keterangan="Terdapat lubang pada papan plafon akibat benturan, kerusakan material, atau kebocoran.",
+            penyebab=[
+                "Benturan benda keras terhadap plafon.",
+                "Kerusakan akibat kebocoran air.",
+                "Kerusakan material karena usia pemakaian.",
+                "Aktivitas pemasangan atau perbaikan instalasi listrik dan AC."
             ],
             langkah_kerja=[
-                "Bongkar panel plafon yang jebol, pecah, atau melendut berat beserta bagian rangka yang bengkok/korosi.",
-                "Pasang dan setel elevasi waterpass rangka hollow galvanis pengganti serta perkuat penggantung (rod/hanger) ke dak/kuda-kuda.",
-                "Pasang lembaran gypsum board / GRC baru memakai sekrup drywall pada jarak grid 20 cm secara rapi.",
-                "Tutup seluruh kepala sekrup dan sambungan papan dengan joint compound + textile tape.",
-                "Amplas sambungan hingga rata, beri list profil jika ada, lalu cat ulang 2 lapis."
+                "Periksa dan tandai bagian plafon yang berlubang atau mengalami kerusakan.",
+                "Bongkar papan plafon yang rusak secara hati-hati.",
+                "Periksa kondisi rangka plafon dan pastikan masih kuat untuk menopang papan pengganti.",
+                "Pasang papan plafon pengganti pada rangka plafon menggunakan sekrup atau pengikat yang sesuai.",
+                "Rapihkan dan tutup pada sambungan menggunakan compound.",
+                "Tunggu hingga kering.",
+                "Aplikasikan cat dasar dan pengecatan ulang pada plafon."
             ],
-            rekomendasi="Untuk area semi-outdoor atau rawan lembab, ganti panel memakai papan GRC/Kalsiboard tahan air agar tidak cepat lapuk."
+            rekomendasi="Periksa kekuatan rangka sebelum pemasangan panel pengganti dan lindungi area instalasi AC/listrik di atas plafon."
+        ),
+        "A.4.5.1.18.JT": _make_ahsp(
+            kode="A.4.5.1.18.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Plafon",
+            elemen_terkait="Plafon",
+            sub_kerusakan="Cat plafon mengelupas",
+            nama="Pengerokan dan pengecatan ulang",
+            satuan="m2",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.50,
+            bobot_fungsi=0.25,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.070, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Cat", "koef": 0.095, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Cat Dasar (Primer Sealer)", "koef": 0.140, "satuan": "liter", "harga_satuan": 62000},
+                {"bahan": "Cat Plafon Finishing", "koef": 0.280, "satuan": "kg", "harga_satuan": 40000},
+                {"bahan": "Kertas Amplas & Kape", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+            ],
+            keterangan="Lapisan cat terlepas atau mengelupas dan permukaan dasar plafon mulai terlihat.",
+            penyebab=[
+                "Permukaan plafon masih lembap saat proses pengecatan.",
+                "Kualitas cat yang digunakan kurang baik.",
+                "Permukaan plafon kotor atau berdebu sebelum pengecatan.",
+                "Tidak menggunakan cat dasar sesuai kebutuhan."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi cat plafon dan identifikasi penyebab pengelupasan.",
+                "Kerok bagian cat yang mengelupas menggunakan kape.",
+                "Bersihkan sisa cat, debu, dan kotoran.",
+                "Pastikan permukaan plafon dalam kondisi bersih dan kering.",
+                "Aplikasikan cat dasar dan pengecatan ulang pada plafon."
+            ],
+            rekomendasi="Pastikan permukaan plafon bersih, bebas debu, dan kering sebelum mengaplikasikan cat dasar dan pengecatan ulang."
+        ),
+        "A.4.5.1.20.JT": _make_ahsp(
+            kode="A.4.5.1.20.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Plafon",
+            elemen_terkait="Plafon",
+            sub_kerusakan="Rangka plafon berkarat",
+            nama="Pembersihan karat dan pelapisan antikarat",
+            satuan="m2",
+            tingkat_keparahan="Sedang",
+            bobot_fisik=0.85,
+            bobot_fungsi=0.70,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.130, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Plafon/Besi", "koef": 0.150, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.015, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.007, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Rangka Pengganti (Hollow Galvanis)", "koef": 1.000, "satuan": "m'", "harga_satuan": 18500},
+                {"bahan": "Cat Pelindung Antikarat", "koef": 0.220, "satuan": "kg", "harga_satuan": 82000},
+                {"bahan": "Sikat Kawat, Sekrup & Compound", "koef": 0.300, "satuan": "kg", "harga_satuan": 32000},
+            ],
+            keterangan="Terlihat korosi berwarna cokelat kemerahan pada rangka logam plafon.",
+            penyebab=[
+                "Kelembapan tinggi pada area atas plafon.",
+                "Kebocoran air dari atap atau instalasi pipa.",
+                "Lapisan pelindung antikarat mengalami kerusakan.",
+                "Penggunaan rangka logam yang tidak memiliki perlindungan korosi memadai."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi rangka plafon dan identifikasi bagian yang mengalami korosi.",
+                "Periksa dan perbaiki sumber kelembapan atau kebocoran dari atap maupun instalasi pipa apabila ditemukan.",
+                "Lepaskan papan plafon pada area yang diperlukan untuk mengakses rangka.",
+                "Bersihkan permukaan rangka dari karat menggunakan sikat kawat.",
+                "Periksa kondisi fisik dan kekuatan rangka setelah proses pembersihan.",
+                "Ganti bagian rangka yang mengalami korosi berat, keropos, atau penurunan kekuatan dengan rangka baru yang memiliki spesifikasi sesuai.",
+                "Aplikasikan cat pelindung antikarat pada rangka yang masih layak.",
+                "Pasang kembali papan plafon.",
+                "Rapikan sambungan dan lakukan pengecatan ulang pada bagian plafon yang terdampak apabila diperlukan."
+            ],
+            rekomendasi="Segera ganti batang rangka yang sudah keropos dan perbaiki sumber kelembapan di atas plafon agar korosi tidak meluas."
+        ),
+        "A.4.5.1.22.JT": _make_ahsp(
+            kode="A.4.5.1.22.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Plafon",
+            elemen_terkait="Plafon",
+            sub_kerusakan="Lis plafon lepas atau rusak",
+            nama="Pemasangan atau penggantian lis plafon",
+            satuan="m'",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.50,
+            bobot_fungsi=0.25,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.050, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Plafon", "koef": 0.075, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.003, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Lis Plafon Pengganti (Gypsum/PVC)", "koef": 1.050, "satuan": "m'", "harga_satuan": 18000},
+                {"bahan": "Compound / Perekat Lis Plafon", "koef": 0.350, "satuan": "kg", "harga_satuan": 16000},
+                {"bahan": "Cat Finishing Plafon", "koef": 0.150, "satuan": "kg", "harga_satuan": 36000},
+            ],
+            keterangan="Lis pada pertemuan plafon dan dinding terlepas, retak, atau patah.",
+            penyebab=[
+                "Kualitas bahan perekat kurang baik.",
+                "Pemasangan lis plafon kurang kuat.",
+                "Perubahan suhu dan kelembapan.",
+                "Benturan atau kerusakan akibat aktivitas pemeliharaan."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi lis plafon untuk mengetahui bagian yang terlepas, retak, atau patah.",
+                "Lepaskan bagian lis yang mengalami kerusakan.",
+                "Bersihkan permukaan plafon dan dinding dari sisa perekat, debu, dan kotoran.",
+                "Siapkan lis plafon pengganti dengan ukuran yang sesuai.",
+                "Potong lis plafon sesuai panjang yang dibutuhkan.",
+                "Pasang lis plafon pada pertemuan plafon dan dinding dengan posisi yang tepat.",
+                "Rapikan sambungan dan bersihkan sisa perekat.",
+                "Setelah perekat mengering, lakukan pengecatan ulang apabila diperlukan."
+            ],
+            rekomendasi="Bersihkan sisa perekat lama dan pastikan sudut pertemuan plafon-dinding kering agar lis pengganti menempel kuat."
         ),
 
-        # ARSITEKTUR 3: PINTU DAN JENDELA
+        # ARSITEKTUR 3: PINTU DAN JENDELA (7 Item Sesuai Daftar Kerusakan Arsitektur Gedung Perkuliahan)
         "A.4.6.2.10.JT": _make_ahsp(
             kode="A.4.6.2.10.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Pintu dan Jendela",
             elemen_terkait="Pintu dan Jendela",
-            sub_kerusakan="Kotor",
-            nama="Pembersihan Menyeluruh Daun, Kusen & Kaca Pintu/Jendela + Pelumasan Hardware",
+            sub_kerusakan="Pintu dan jendela kotor",
+            nama="Pembersihan permukaan pintu dan jendela",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.35,
@@ -1540,26 +1855,34 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih Kaca & Kusen Netral", "koef": 0.150, "satuan": "liter", "harga_satuan": 38000},
+                {"bahan": "Cairan Pembersih Kaca & Permukaan", "koef": 0.150, "satuan": "liter", "harga_satuan": 38000},
                 {"bahan": "Pelumas Engsel / Silicone Spray", "koef": 0.050, "satuan": "kaleng", "harga_satuan": 65000},
-                {"bahan": "Kain Microfiber & Spons Halus", "koef": 0.250, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Kain Bersih / Microfiber", "koef": 0.250, "satuan": "buah", "harga_satuan": 15000},
+            ],
+            keterangan="Debu, noda, dan kotoran menempel pada permukaan pintu, kaca, atau kusen.",
+            penyebab=[
+                "Penumpukan debu akibat kondisi lingkungan sekitar.",
+                "Paparan air hujan dan polusi udara.",
+                "Sisa sidik jari dan aktivitas pengguna gedung.",
+                "Kurangnya pembersihan secara berkala."
             ],
             langkah_kerja=[
-                "Bersihkan debu tebal pada rel jendela geser, sudut kusen, dan daun pintu memakai kuas halus dan vacuum.",
-                "Semprotkan cairan pembersih pH netral pada permukaan kusen aluminium/kayu serta kaca, bersihkan dengan kain microfiber.",
-                "Hilangkan noda lem/kerak membandel memakai scraper plastik agar tidak menggores kaca atau powder coating.",
-                "Keringkan permukaan dengan wiper karet hingga bening bebas bercak.",
-                "Semprotkan pelumas silikon pada engsel, rel, dan slot kunci agar bukaan beroperasi lancar."
+                "Siapkan peralatan dan bahan pembersih.",
+                "Bersihkan debu dan kotoran pada permukaan pintu dan jendela.",
+                "Bersihkan permukaan kaca menggunakan cairan pembersih kaca.",
+                "Bersihkan bagian kusen, sudut, serta celah-celah yang sulit dijangkau.",
+                "Lap kembali seluruh permukaan menggunakan kain bersih hingga kering.",
+                "Periksa hasil pembersihan untuk memastikan tidak terdapat debu, noda, atau sisa cairan pembersih."
             ],
-            rekomendasi="Hindari cairan pembersih bersifat asam kuat/abrasif pada kusen aluminium karena dapat memudarkan lapisan anodized."
+            rekomendasi="Lakukan pembersihan berkala menggunakan cairan pembersih netral agar lapisan kaca dan kusen tetap terawat."
         ),
         "A.4.6.2.12.JT": _make_ahsp(
             kode="A.4.6.2.12.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Pintu dan Jendela",
             elemen_terkait="Pintu dan Jendela",
-            sub_kerusakan="Pelapukan",
-            nama="Perbaikan / Penggantian Bagian Kusen & Daun Pintu Kayu Lapuk + Wood Treatment",
+            sub_kerusakan="Kusen kayu mengalami pelapukan",
+            nama="Perbaikan atau penggantian bagian kusen",
             satuan="m2",
             tingkat_keparahan="Berat",
             bobot_fisik=1.00,
@@ -1572,27 +1895,35 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Kayu Kamper / Meranti Oven Pengganti", "koef": 0.025, "satuan": "m3", "harga_satuan": 7500000},
-                {"bahan": "Cairan Anti Rayap & Pengawet Kayu", "koef": 0.250, "satuan": "liter", "harga_satuan": 75000},
-                {"bahan": "Dempul Kayu (Wood Filler) & Lem Epoxy", "koef": 0.300, "satuan": "kg", "harga_satuan": 55000},
-                {"bahan": "Cat Kayu / Politur Finishing 2 Lapis", "koef": 0.350, "satuan": "kg", "harga_satuan": 72000},
+                {"bahan": "Kayu Pengganti Berkualitas (Kamper/Meranti)", "koef": 0.025, "satuan": "m3", "harga_satuan": 7500000},
+                {"bahan": "Bahan Pelindung Kayu / Anti Rayap", "koef": 0.250, "satuan": "liter", "harga_satuan": 75000},
+                {"bahan": "Wood Filler & Lem Kayu", "koef": 0.300, "satuan": "kg", "harga_satuan": 55000},
+                {"bahan": "Cat / Politur Pelapis Ulang Kusen", "koef": 0.350, "satuan": "kg", "harga_satuan": 72000},
+            ],
+            keterangan="Kayu kusen mengalami keropos, perubahan warna, atau kerusakan akibat kelembapan dan organisme perusak kayu.",
+            penyebab=[
+                "Paparan air hujan dan kelembapan tinggi.",
+                "Serangan rayap atau organisme perusak kayu.",
+                "Tidak adanya lapisan pelindung kayu.",
+                "Kurangnya perawatan dan pengecatan ulang."
             ],
             langkah_kerja=[
-                "Potong dan buang bagian kayu kusen atau kaki daun pintu yang mengalami pelapukan akibat lembab atau serangan rayap.",
-                "Semprotkan cairan anti-rayap dan pengawet kayu pada kayu eksisting yang tersisa serta dinding kontaknya.",
-                "Lakukan penyambungan kayu pengganti kering oven memakai sambungan pen-lubang dan lem epoxy struktural.",
-                "Dempul rapat seluruh sambungan kayu, lalu amplas bertahap hingga profil halus sejajar.",
-                "Lapisi cat dasar menie kayu dan cat/politur finishing tahan cuaca sebanyak 2 lapis."
+                "Periksa kondisi kusen kayu dan identifikasi bagian yang mengalami pelapukan.",
+                "Lakukan perbaikan sesuai tingkat kerusakan: (a) Kerusakan ringan: Bersihkan bagian kayu yang rusak, kemudian isi bagian yang berlubang menggunakan wood filler; (b) Kerusakan berat: Potong dan lepaskan bagian kusen yang lapuk, kemudian ganti dengan kayu baru yang memiliki jenis dan ukuran sesuai.",
+                "Pastikan bagian hasil perbaikan terpasang kuat dan rata.",
+                "Amplas permukaan hingga rata.",
+                "Aplikasikan bahan pelindung kayu untuk melindungi kayu dari kelembapan dan organisme perusak.",
+                "Lakukan pengecatan atau pelapisan ulang pada kusen."
             ],
-            rekomendasi="Berikan celah nat 5 mm / sepatu kusen granit di dasar kusen area basah agar kayu tidak kontak langsung dengan genangan air lantai."
+            rekomendasi="Aplikasikan bahan pelindung kayu anti rayap & lembap secara berkala khususnya pada kusen yang terpapar air hujan."
         ),
         "A.4.6.2.14.JT": _make_ahsp(
             kode="A.4.6.2.14.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Pintu dan Jendela",
             elemen_terkait="Pintu dan Jendela",
-            sub_kerusakan="Karat",
-            nama="Pembersihan Korosi Besi/Hardware Pintu & Pengecatan Anti Karat Zinc Chromate",
+            sub_kerusakan="Kusen atau rangka besi berkarat",
+            nama="Pembersihan karat dan pengecatan antikarat",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.75,
@@ -1605,26 +1936,34 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.006, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cat Dasar Anti Karat Zinc Chromate", "koef": 0.220, "satuan": "kg", "harga_satuan": 82000},
-                {"bahan": "Cat Besi Sintetik Gloss Finishing", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
-                {"bahan": "Thinner & Amplas Besi / Sikat Kawat", "koef": 0.300, "satuan": "liter", "harga_satuan": 36000},
+                {"bahan": "Cat Dasar Antikarat", "koef": 0.220, "satuan": "kg", "harga_satuan": 82000},
+                {"bahan": "Cat Finishing Khusus Besi", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
+                {"bahan": "Sikat Kawat, Amplas & Thinner", "koef": 0.300, "satuan": "liter", "harga_satuan": 36000},
+            ],
+            keterangan="Permukaan rangka besi mengalami korosi dan perubahan warna menjadi cokelat kemerahan.",
+            penyebab=[
+                "Terpapar air dan kelembapan secara terus-menerus.",
+                "Lapisan cat pelindung atau antikarat rusak.",
+                "Paparan udara dan lingkungan yang mempercepat korosi.",
+                "Kurangnya pemeliharaan permukaan logam."
             ],
             langkah_kerja=[
-                "Rontokkan seluruh kerak karat menggunakan sikat kawat baja dan amplas besi hingga logam bersih mengkilap.",
-                "Lap permukaan besi menggunakan kain basah thinner untuk menghilangkan sisa debu karat dan minyak.",
-                "Oleskan segera 1-2 lapis cat dasar anti karat Zinc Chromate / Epoxy Primer secara merata.",
-                "Biarkan cat dasar mengering minimal 6 jam agar perlindungan oksidasi terbentuk sempurna.",
-                "Lapisi cat finishing besi sintetik 2 lapis dan ganti engsel/sekrup yang sudah macet korosif dengan stainless steel."
+                "Periksa kondisi kusen atau rangka besi dan identifikasi bagian yang mengalami korosi.",
+                "Bersihkan karat menggunakan sikat kawat atau amplas.",
+                "Bersihkan debu, kotoran, dan sisa karat.",
+                "Pastikan permukaan besi dalam kondisi bersih dan kering.",
+                "Aplikasikan cat dasar antikarat secara merata.",
+                "Lakukan pengecatan menggunakan cat finishing khusus besi."
             ],
-            rekomendasi="Ganti engsel dan baut pengunci yang mengalami karat parah dengan material stainless steel SUS 304."
+            rekomendasi="Pastikan seluruh karat terangkat bersih dan permukaan kering sebelum dilapisi cat dasar antikarat."
         ),
         "A.4.6.2.16.JT": _make_ahsp(
             kode="A.4.6.2.16.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Pintu dan Jendela",
             elemen_terkait="Pintu dan Jendela",
-            sub_kerusakan="Kaca retak",
-            nama="Pembongkaran & Pemasangan Kaca Bening/Rayben 5 mm Baru + Karet Gasket",
+            sub_kerusakan="Kaca jendela retak atau pecah",
+            nama="Pembongkaran dan penggantian kaca jendela",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.90,
@@ -1637,26 +1976,35 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Kaca Lembaran Tebal 5 mm (Polos/Rayben)", "koef": 1.100, "satuan": "m2", "harga_satuan": 155000},
-                {"bahan": "Karet Gasket Jepit Kaca", "koef": 4.000, "satuan": "m'", "harga_satuan": 8500},
-                {"bahan": "Silicone Sealant Netral", "koef": 0.350, "satuan": "tube", "harga_satuan": 55000},
+                {"bahan": "Kaca Pengganti Sesuai Ketebalan (5 mm)", "koef": 1.100, "satuan": "m2", "harga_satuan": 155000},
+                {"bahan": "Karet Perapat / Gasket Kaca", "koef": 4.000, "satuan": "m'", "harga_satuan": 8500},
+                {"bahan": "Sealant Kedap Air", "koef": 0.350, "satuan": "tube", "harga_satuan": 55000},
+            ],
+            keterangan="Kaca mengalami retakan, pecah sebagian, atau kehilangan sebagian materialnya.",
+            penyebab=[
+                "Benturan benda keras.",
+                "Tekanan berlebih pada permukaan kaca.",
+                "Perubahan suhu secara ekstrem.",
+                "Kesalahan pemasangan atau ukuran kaca yang tidak sesuai."
             ],
             langkah_kerja=[
-                "Gunakan sarung tangan anti-sayat & kacamata pelindung, lalu lepaskan list kaca dan karet gasket lama secara hati-hati.",
-                "Bongkar lembaran kaca yang retak secara utuh/bertahap agar pecahan tidak melukai pengguna ruangan.",
-                "Bersihkan alur dudukan kaca pada kusen dari serpihan kaca dan residu sealant lama.",
-                "Pasang ganjalan setting block karet di dasar alur, lalu masukkan lembaran kaca 5 mm baru dengan toleransi muai 3 mm.",
-                "Pasang kembali list penjepit, karet gasket baru, dan segel keliling pertemuan dengan silicone sealant netral."
+                "Periksa kondisi kaca yang retak atau pecah.",
+                "Lepaskan pecahan kaca secara hati-hati.",
+                "Bersihkan sisa pecahan kaca, perekat, dan kotoran pada alur rangka.",
+                "Siapkan kaca pengganti dengan ukuran dan ketebalan yang sesuai.",
+                "Pasang kaca pengganti pada rangka jendela.",
+                "Aplikasikan sealant apabila diperlukan untuk memastikan sambungan kedap air.",
+                "Periksa posisi, kerapatan, dan kekuatan pemasangan kaca."
             ],
-            rekomendasi="Untuk pintu akses utama atau jendela rendah rawan benturan, pertimbangkan penggunaan kaca tempered atau laminated safety glass."
+            rekomendasi="Gunakan alat pelindung diri saat pelepasan pecahan kaca dan pastikan kaca pengganti memiliki toleransi pemasangan yang tepat."
         ),
         "A.4.6.2.04.JT": _make_ahsp(
             kode="A.4.6.2.04.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Pintu dan Jendela",
             elemen_terkait="Pintu dan Jendela",
-            sub_kerusakan="Sealent",
-            nama="Penggantian Karet Gasket & Injeksi Ulang Sealant Kaca Kusen Aluminium",
+            sub_kerusakan="Sealant kaca rusak atau terlepas",
+            nama="Pengikisan sealant lama dan pemasangan sealant baru",
             satuan="m'",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.50,
@@ -1669,28 +2017,118 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.003, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Silicone Sealant Netral Tahan Cuaca", "koef": 0.300, "satuan": "tube", "harga_satuan": 55000},
-                {"bahan": "Backer Rod / Gasket Karet EPDM", "koef": 1.050, "satuan": "m'", "harga_satuan": 8000},
+                {"bahan": "Silicone Sealant Netral", "koef": 0.300, "satuan": "tube", "harga_satuan": 55000},
+                {"bahan": "Backer Rod / Gasket Pendukung", "koef": 1.050, "satuan": "m'", "harga_satuan": 8000},
                 {"bahan": "Masking Tape Kertas", "koef": 0.500, "satuan": "roll", "harga_satuan": 12000},
             ],
-            langkah_kerja=[
-                "Kupas tuntas sealant lama yang getas, putus, atau lepas dari celah antara kaca/kusen dan dinding menggunakan cutter khusus.",
-                "Bersihkan celah dari debu dan kelembapan lalu lap dengan cairan pembersih alkohol hingga kering.",
-                "Tempelkan masking tape di sepanjang kedua sisi celah untuk mendapatkan garis sealant yang lurus dan rapi.",
-                "Pasang backer rod / karet gasket jika celah terlalu dalam, lalu tembakkan silicone sealant tipe netral secara kontinu tanpa jeda udara.",
-                "Ratakan alur sealant menggunakan spatula karet cekung, lalu lepaskan masking tape sebelum sealant mengering."
+            keterangan="Retak, mengeras, mengelupas, atau terlepasnya bahan penyekat pada sambungan antara kaca dan kusen.",
+            penyebab=[
+                "Usia pemakaian sealant.",
+                "Paparan sinar matahari dan perubahan suhu.",
+                "Kualitas sealant kurang baik.",
+                "Persiapan permukaan sambungan kurang tepat saat pemasangan."
             ],
-            rekomendasi="Wajib gunakan silicone sealant bertipe netral (non-acidic) agar tidak menimbulkan korosi atau noda bercak pada profil aluminium dan kaca."
+            langkah_kerja=[
+                "Periksa kondisi sealant dan tandai bagian yang mengalami kerusakan.",
+                "Kerok dan lepaskan sealant lama menggunakan alat pengikis.",
+                "Bersihkan permukaan sambungan dari sisa sealant, debu, dan kotoran.",
+                "Pastikan permukaan sambungan dalam kondisi bersih dan kering.",
+                "Pasang masking tape pada sisi sambungan apabila diperlukan agar hasil aplikasi rapi.",
+                "Aplikasikan sealant secara merata hingga seluruh celah tertutup.",
+                "Ratakan permukaan sealant sebelum mulai mengering.",
+                "Lepaskan masking tape dan tunggu hingga sealant mengering.",
+                "Periksa hasil pemasangan untuk memastikan sambungan tertutup rapat dan tidak terdapat celah."
+            ],
+            rekomendasi="Gunakan sealant netral tahan cuaca agar sambungan antara kaca dan kusen tetap elastis dan kedap air."
+        ),
+        "A.4.6.2.18.JT": _make_ahsp(
+            kode="A.4.6.2.18.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Pintu dan Jendela",
+            elemen_terkait="Pintu dan Jendela",
+            sub_kerusakan="Cat kusen mengelupas",
+            nama="Pengerokan lapisan cat lama dan pengecatan ulang kusen",
+            satuan="m2",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.50,
+            bobot_fungsi=0.25,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.080, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Cat", "koef": 0.110, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.011, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Cat Dasar Kusen (Kayu/Logam)", "koef": 0.180, "satuan": "kg", "harga_satuan": 75000},
+                {"bahan": "Cat Finishing Kusen", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
+                {"bahan": "Amplas & Kape", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+            ],
+            keterangan="Terlepas atau mengelupasnya lapisan cat pada permukaan kusen.",
+            penyebab=[
+                "Paparan air dan kelembapan tinggi.",
+                "Permukaan kayu atau logam tidak dibersihkan sebelum pengecatan.",
+                "Kualitas cat kurang baik.",
+                "Tidak menggunakan cat dasar atau lapisan pelindung yang sesuai."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi lapisan cat dan identifikasi bagian yang mengalami pengelupasan.",
+                "Kerok lapisan cat yang terlepas.",
+                "Amplas permukaan apabila masih terdapat sisa cat yang menonjol atau permukaan tidak rata.",
+                "Bersihkan debu, sisa cat, dan kotoran.",
+                "Pastikan permukaan kusen dalam kondisi bersih dan kering.",
+                "Aplikasikan cat dasar dan cat finishing hingga diperoleh hasil yang merata."
+            ],
+            rekomendasi="Gunakan cat dasar yang sesuai material kusen (kayu atau logam) dan pastikan permukaan kering saat pengecatan."
+        ),
+        "A.4.6.2.20.JT": _make_ahsp(
+            kode="A.4.6.2.20.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Pintu dan Jendela",
+            elemen_terkait="Pintu dan Jendela",
+            sub_kerusakan="Karet jendela rusak",
+            nama="Pembongkaran dan penggantian karet perapat jendela",
+            satuan="m'",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.45,
+            bobot_fungsi=0.40,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.045, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Aluminium/Kaca", "koef": 0.070, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.003, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Karet Perapat Jendela Pengganti (EPDM)", "koef": 1.050, "satuan": "m'", "harga_satuan": 9500},
+                {"bahan": "Cairan Pembersih Alur Rangka", "koef": 0.050, "satuan": "liter", "harga_satuan": 38000},
+            ],
+            keterangan="Karet perapat mengalami getas, sobek, mengeras, atau terlepas dari tempatnya.",
+            penyebab=[
+                "Usia pemakaian yang menyebabkan karet mengeras.",
+                "Paparan sinar matahari dan perubahan suhu.",
+                "Karet mengalami gesekan saat jendela dibuka dan ditutup.",
+                "Kualitas material karet kurang baik."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi karet perapat pada jendela dan identifikasi bagian yang mengalami kerusakan.",
+                "Potong dan lepaskan karet yang sudah getas, sobek, mengeras, atau terlepas.",
+                "Bersihkan alur pemasangan dari debu, kotoran, dan sisa material karet.",
+                "Siapkan karet pengganti dengan ukuran dan jenis yang sesuai.",
+                "Pasang karet baru pada alur rangka jendela secara merata.",
+                "Pastikan karet terpasang rapat, tidak terlipat, dan tidak terdapat celah pada sambungannya.",
+                "Periksa kembali kerapatan antara daun jendela dan rangka untuk memastikan fungsi perapat bekerja dengan baik."
+            ],
+            rekomendasi="Pilih profil karet EPDM tahan UV agar tidak cepat mengeras atau getas di sisi jendela luar."
         ),
 
-        # ARSITEKTUR 4: LANTAI
+        # ARSITEKTUR 4: LANTAI (10 Item Sesuai Daftar Kerusakan Arsitektur Gedung Perkuliahan)
         "A.4.4.3.02.JT": _make_ahsp(
             kode="A.4.4.3.02.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Lantai",
             elemen_terkait="Lantai",
-            sub_kerusakan="Pecah",
-            nama="Pembongkaran & Pemasangan Ulang Lantai Keramik/Granit Pecah + Perekat Instan",
+            sub_kerusakan="Keramik lantai pecah",
+            nama="Pembongkaran dan penggantian keramik",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.85,
@@ -1703,119 +2141,122 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Ubin Keramik / Granit Pengganti 60x60", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Semen Instan Perekat Ubin (MU-400)", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
-                {"bahan": "Tile Grout Pengisi Nat Elastis", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
+                {"bahan": "Keramik Pengganti Sesuai Ukuran", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
+                {"bahan": "Perekat Keramik (Tile Adhesive)", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
+                {"bahan": "Nat Keramik Pengisi Celah", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
+            ],
+            keterangan="Keramik terbelah atau kehilangan sebagian bentuk fisiknya.",
+            penyebab=[
+                "Terkena benturan benda berat atau benda keras.",
+                "Beban berlebih pada permukaan lantai.",
+                "Kualitas material keramik kurang baik.",
+                "Pemasangan keramik tidak merata sehingga terdapat rongga di bawahnya."
             ],
             langkah_kerja=[
-                "Potong seluruh garis nat di sekeliling keping keramik yang pecah menggunakan mesin gerinda potong tipis agar getaran tidak merambat ke keramik sebelahnya.",
-                "Bongkar keping keramik yang pecah beserta sisa spesi keras di bawahnya, lalu bersihkan dasar lantai dari debu.",
-                "Aplikasikan mortar instan perekat keramik (tile adhesive) pada dasar lantai dan punggung keramik (back-buttering) memakai roskam bergigi.",
-                "Pasang keping ubin pengganti sejajar waterpass dengan keramik sekitar dan beri tile spacer nat selebar 2-3 mm.",
-                "Isi celah nat dengan semen grout polimer setelah perekat mengering minimal 24 jam."
+                "Periksa dan tandai keramik yang pecah.",
+                "Kerok nat di sekeliling keramik yang akan diganti.",
+                "Bongkar keramik menggunakan pahat dan palu secara hati-hati agar tidak merusak keramik di sekitarnya.",
+                "Bersihkan sisa perekat dan kotoran pada permukaan dasar lantai.",
+                "Siapkan keramik pengganti dengan ukuran yang sesuai.",
+                "Aplikasikan perekat keramik secara merata pada permukaan dasar lantai.",
+                "Pasang keramik pengganti dan sesuaikan elevasinya dengan keramik di sekitarnya.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah menggunakan nat keramik.",
+                "Bersihkan sisa nat dan periksa hasil pemasangan."
             ],
-            rekomendasi="Simpan cadangan ubin dari batch produksi yang sama dan hindari beban benturan benda berat sebelum perekat mengeras sempurna."
+            rekomendasi="Aplikasikan perekat keramik secara merata tanpa rongga udara agar keramik baru tidak mudah pecah saat menerima beban."
         ),
         "A.4.4.3.05.JT": _make_ahsp(
             kode="A.4.4.3.05.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Lantai",
             elemen_terkait="Lantai",
-            sub_kerusakan="Retak",
-            nama="Perbaikan Retak Permukaan Lantai dengan Epoxy Grouting / Penggantian Parsial",
+            sub_kerusakan="Keramik lantai retak",
+            nama="Penggantian keramik yang retak",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.75,
             bobot_fungsi=0.55,
             is_struktural=False,
             upah=[
-                {"tenaga": "Pekerja", "koef": 0.160, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Tukang Keramik", "koef": 0.150, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
-                {"tenaga": "Kepala Tukang", "koef": 0.015, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
-                {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+                {"tenaga": "Pekerja", "koef": 0.220, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.180, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.018, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.009, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Epoxy Resin Filler / Grouting Lantai", "koef": 0.800, "satuan": "kg", "harga_satuan": 115000},
-                {"bahan": "Ubin Pengganti (Cadangan Keping Retak Parah)", "koef": 0.500, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Semen Perekat & Tile Grout", "koef": 2.500, "satuan": "kg", "harga_satuan": 6500},
+                {"bahan": "Keramik Pengganti Sesuai Ukuran", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
+                {"bahan": "Perekat Keramik (Tile Adhesive)", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
+                {"bahan": "Nat Keramik Pengisi Celah", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
+            ],
+            keterangan="Terdapat garis retakan pada permukaan keramik.",
+            penyebab=[
+                "Terjadi penurunan atau pergerakan pada struktur lantai.",
+                "Lapisan dasar lantai tidak stabil.",
+                "Pemasangan keramik kurang tepat.",
+                "Tekanan beban berlebih pada permukaan lantai."
             ],
             langkah_kerja=[
-                "Identifikasi pola retak apakah hanya pada glasur ubin atau menerus ke lapisan screed di bawahnya.",
-                "Untuk retak menerus parah, potong nat dan ganti keping ubin dengan mortar fleksibel; untuk retak garis halus, bersihkan alur retak memakai vacuum.",
-                "Suntikkan atau tuangkan resin epoxy low-viscosity berwarna senada ke dalam celah retak hingga terisi padat.",
-                "Ratakan permukaan berlebih sebelum mengeras dan poles halus setelah curing 12-24 jam.",
-                "Periksa nat di sekitar ubin dan lakukan regrouting jika terdapat celah terbuka."
+                "Periksa dan tandai keramik yang mengalami retakan.",
+                "Kerok nat di sekeliling keramik yang retak.",
+                "Bongkar keramik menggunakan pahat dan palu secara hati-hati agar tidak merusak keramik di sekitarnya.",
+                "Bersihkan sisa perekat dan kotoran pada permukaan dasar lantai.",
+                "Siapkan keramik pengganti dengan ukuran yang sesuai.",
+                "Aplikasikan perekat keramik secara merata pada permukaan dasar lantai.",
+                "Pasang keramik pengganti dan sesuaikan elevasinya dengan keramik di sekitarnya.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah menggunakan nat keramik.",
+                "Bersihkan sisa nat dan periksa hasil pemasangan."
             ],
-            rekomendasi="Jika retak membentuk garis panjang melintasi beberapa keping lantai secara berurutan, periksa kemungkinan defleksi balok atau penurunan subbase lantai."
+            rekomendasi="Periksa stabilitas lapisan dasar lantai (screed) sebelum memasang keramik pengganti apabila retakan berpola memanjang."
         ),
         "A.4.4.3.08.JT": _make_ahsp(
             kode="A.4.4.3.08.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Lantai",
             elemen_terkait="Lantai",
-            sub_kerusakan="Kotor",
-            nama="Pembersihan Mendalam (Deep Cleaning) & Poles Noda Membandel Lantai",
+            sub_kerusakan="Lantai kotor atau berjamur",
+            nama="Pembersihan lantai",
             satuan="m2",
             tingkat_keparahan="Ringan",
-            bobot_fisik=0.30,
-            bobot_fungsi=0.15,
+            bobot_fisik=0.35,
+            bobot_fungsi=0.20,
             is_struktural=False,
             upah=[
                 {"tenaga": "Pekerja", "koef": 0.080, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Operator Polisher", "koef": 0.050, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Operator / Pekerja Pembersih", "koef": 0.060, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Floor Heavy-Duty Degreaser/Cleaner", "koef": 0.200, "satuan": "liter", "harga_satuan": 45000},
-                {"bahan": "Pad Poles Mesin Buffing", "koef": 0.100, "satuan": "buah", "harga_satuan": 75000},
-                {"bahan": "Coating Pelindung Pori (Floor Sealer)", "koef": 0.100, "satuan": "liter", "harga_satuan": 85000},
+                {"bahan": "Cairan Pembersih Lantai & Penghilang Jamur", "koef": 0.250, "satuan": "liter", "harga_satuan": 48000},
+                {"bahan": "Sikat Lantai & Kain Pel / Pengering", "koef": 0.200, "satuan": "buah", "harga_satuan": 25000},
+            ],
+            keterangan="Permukaan lantai mengalami penumpukan debu, noda, kotoran, atau pertumbuhan jamur yang menyebabkan perubahan warna dan penurunan kebersihan permukaan lantai.",
+            penyebab=[
+                "Penumpukan debu akibat aktivitas pengguna gedung.",
+                "Tumpahan makanan, minuman, atau cairan lainnya.",
+                "Paparan kotoran dari alas kaki pengguna.",
+                "Kurangnya pembersihan secara berkala."
             ],
             langkah_kerja=[
-                "Sapu dan sedot debu serta pasir halus di seluruh permukaan lantai yang kotor.",
-                "Oleskan cairan pembersih noda kerak/minyak (degreaser) yang aman bagi material keramik/granit dan diamkan 10 menit.",
-                "Lakukan penyikatan mekanis memakai mesin floor polisher dengan pad lembut hingga kerak dan noda terangkat.",
-                "Bilas dengan air bersih dan keringkan sisa air memakai wet vacuum / pel microfiber bersih.",
-                "Lakukan buffing akhir atau oleskan sealer pelindung pori agar lantai kembali mengkilap dan tidak licin."
+                "Periksa kondisi permukaan lantai dan identifikasi jenis kotoran atau jamur.",
+                "Siapkan cairan pembersih yang sesuai jenis lantai.",
+                "Aplikasikan cairan pembersih pada area yang mengalami kotoran atau pertumbuhan jamur.",
+                "Sikat permukaan menggunakan sikat yang sesuai agar tidak merusak lapisan lantai.",
+                "Untuk area berjamur, gunakan cairan penghilang jamur.",
+                "Bilas permukaan menggunakan air bersih.",
+                "Keringkan lantai menggunakan kain pel atau alat pengering.",
+                "Pastikan permukaan lantai bersih dan tidak licin sebelum digunakan kembali."
             ],
-            rekomendasi="Hindari pembersih asam klorida (HCl) pekat karena dapat mengikis lapisan glasur keramik dan merusak nat semen."
-        ),
-        "A.4.4.3.10.JT": _make_ahsp(
-            kode="A.4.4.3.10.JT",
-            bidang="Arsitektur",
-            kategori="Arsitektur - Lantai",
-            elemen_terkait="Lantai",
-            sub_kerusakan="Berjamur",
-            nama="Pembersihan Lantai & Nat Berjamur dengan Anti-Fungal & Regrouting Nat",
-            satuan="m2",
-            tingkat_keparahan="Ringan",
-            bobot_fisik=0.45,
-            bobot_fungsi=0.25,
-            is_struktural=False,
-            upah=[
-                {"tenaga": "Pekerja", "koef": 0.100, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Tukang Keramik", "koef": 0.080, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
-                {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
-            ],
-            bahan=[
-                {"bahan": "Cairan Pembasmi Jamur & Lumut Lantai", "koef": 0.250, "satuan": "liter", "harga_satuan": 52000},
-                {"bahan": "Nat Keramik Anti Jamur (Epoxy Grout)", "koef": 0.450, "satuan": "kg", "harga_satuan": 32000},
-            ],
-            langkah_kerja=[
-                "Sikat permukaan lantai berjamur memakai larutan anti jamur dan pembasmi spora lumut hingga bersih.",
-                "Kerok bagian nat lantai lama yang sudah menghitam dan keropos sedalam 3 mm dengan grout scraper.",
-                "Bilas seluruh lantai dan nat dengan air bersih lalu biarkan kering menyeluruh.",
-                "Isi ulang jalur nat menggunakan semen grout anti-jamur (epoxy/waterproof grout) memakai roskam karet.",
-                "Bersihkan sisa residu grout pada ubin dengan spons lembab setelah 30 menit."
-            ],
-            rekomendasi="Pastikan kemiringan lantai menuju floor drain cukup (1-2%) agar tidak terjadi genangan air permanen yang memicu jamur."
+            rekomendasi="Jadwalkan pembersihan rutin lantai menggunakan cairan pembersih sesuai material lantai dan pastikan lantai dikeringkan sempurna."
         ),
         "A.4.4.3.12.JT": _make_ahsp(
             kode="A.4.4.3.12.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Lantai",
             elemen_terkait="Lantai",
-            sub_kerusakan="Popping",
-            nama="Penanganan Lantai Popping (Menggelembung), Pembongkaran & Perekat Fleksibel",
+            sub_kerusakan="Lantai mengalami popping (terangkat)",
+            nama="Pembongkaran dan pemasangan ulang keramik",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.90,
@@ -1828,60 +2269,294 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.012, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Ubin Keramik / Granite Tile Baru 60x60", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Perekat Keramik Fleksibel (High-Flex Adhesive)", "koef": 6.000, "satuan": "kg", "harga_satuan": 7500},
-                {"bahan": "Tile Grout Fleksibel & Movement Joint", "koef": 0.700, "satuan": "kg", "harga_satuan": 22000},
+                {"bahan": "Keramik Pengganti Sesuai Ukuran", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
+                {"bahan": "Perekat Keramik Fleksibel", "koef": 6.000, "satuan": "kg", "harga_satuan": 7500},
+                {"bahan": "Nat Keramik Fleksibel", "koef": 0.700, "satuan": "kg", "harga_satuan": 22000},
+            ],
+            keterangan="Keramik terangkat dan membentuk tonjolan akibat tekanan atau pemuaian.",
+            penyebab=[
+                "Pemuaian keramik akibat perubahan suhu.",
+                "Tidak tersedia celah muai yang cukup.",
+                "Daya rekat perekat keramik kurang baik.",
+                "Pemasangan keramik tidak sesuai prosedur."
             ],
             langkah_kerja=[
-                "Ketuk area sekitar kerusakan (sounding test) untuk menentukan batas ubin yang sudah kopong atau kehilangan daya lekat.",
-                "Bongkar seluruh keping ubin yang terangkat (popping) beserta spesi lama yang terlepas dari screed lantai.",
-                "Bersihkan dan kasarkan/chipping ringan permukaan screed beton serta basahi sedikit dengan air bersih.",
-                "Aplikasikan mortar perekat fleksibel (elastis terhadap muai-susut termal) secara penuh di lantai dan punggung ubin tanpa rongga udara.",
-                "Pasang ubin baru dengan jarak nat minimal 3 mm dan sediakan celah expansion joint diisi polyurethane sealant di tepi ruangan."
+                "Periksa dan tandai area keramik yang terangkat.",
+                "Bongkar keramik menggunakan pahat dan palu secara hati-hati.",
+                "Bersihkan sisa perekat dan kotoran pada permukaan dasar lantai.",
+                "Siapkan keramik pengganti dengan ukuran yang sesuai.",
+                "Aplikasikan perekat keramik secara merata pada permukaan dasar lantai.",
+                "Pasang keramik pengganti dan sesuaikan elevasinya dengan keramik di sekitarnya.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah menggunakan nat keramik.",
+                "Bersihkan sisa nat dan periksa hasil pemasangan."
             ],
-            rekomendasi="Sediakan celah muai (expansion joint) 5-8 mm setiap bentang 4-5 meter agar tegangan termal tidak mendorong ubin terangkat kembali."
+            rekomendasi="Sediakan jarak celah nat / celah muai yang memadai dan gunakan perekat keramik fleksibel untuk mengantisipasi pemuaian suhu."
         ),
         "A.4.4.3.15.JT": _make_ahsp(
             kode="A.4.4.3.15.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Lantai",
             elemen_terkait="Lantai",
-            sub_kerusakan="Gumpil",
-            nama="Perbaikan Lantai Gumpil (Chipping) dengan Resin Epoxy Filler / Tambal Ubin",
+            sub_kerusakan="Permukaan keramik gumpil",
+            nama="Penambalan atau penggantian keramik",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.55,
             bobot_fungsi=0.35,
             is_struktural=False,
             upah=[
-                {"tenaga": "Pekerja", "koef": 0.120, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Tukang Keramik", "koef": 0.140, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
-                {"tenaga": "Kepala Tukang", "koef": 0.014, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
-                {"tenaga": "Mandor", "koef": 0.006, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+                {"tenaga": "Pekerja", "koef": 0.140, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.160, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.016, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.007, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Resin Epoxy Filler Pengisi Keramik/Granit", "koef": 0.650, "satuan": "kg", "harga_satuan": 118000},
-                {"bahan": "Pigmen Pewarna Senada Ubin", "koef": 0.100, "satuan": "tube", "harga_satuan": 45000},
-                {"bahan": "Pad Amplas Air & Batu Poles Halus", "koef": 0.500, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Bahan Penambal Khusus Keramik / Resin Filler", "koef": 0.650, "satuan": "kg", "harga_satuan": 115000},
+                {"bahan": "Keramik Pengganti (Jika Kerusakan Berat)", "koef": 0.350, "satuan": "m2", "harga_satuan": 125000},
+                {"bahan": "Perekat & Nat Keramik", "koef": 2.000, "satuan": "kg", "harga_satuan": 7500},
+            ],
+            keterangan="Sebagian kecil permukaan atau sudut keramik terkelupas.",
+            penyebab=[
+                "Terkena benturan benda keras.",
+                "Gesekan dengan peralatan atau furnitur.",
+                "Beban berat terkonsentrasi pada satu titik.",
+                "Kualitas permukaan keramik kurang baik."
             ],
             langkah_kerja=[
-                "Bersihkan bagian sudut atau tepi ubin yang gumpil/cuil dari debu, lemak, dan serpihan glasur longgar.",
-                "Lap bagian gumpil memakai thinner/alkohol agar kering bebas kontaminasi.",
-                "Campurkan resin epoxy filler dua komponen bersama pigmen warna hingga menyerupai warna dasar lantai.",
-                "Isikan adonan filler sedikit lebih tinggi pada titik gumpil dengan kape dan biarkan mengeras 4-6 jam.",
-                "Ratakan dan haluskan tambalan memakai amplas air halus berurutan (grid 400 hingga 1000) agar menyatu rata tanpa tepi tajam."
+                "Periksa bagian permukaan keramik yang gumpil.",
+                "Bersihkan area yang mengalami gumpil dari debu dan kotoran.",
+                "Jika kerusakan ringan dan tidak mengganggu fungsi keramik, aplikasikan bahan penambal khusus keramik sesuai jenis materialnya.",
+                "Jika kerusakan berat, bongkar keramik yang mengalami kerusakan menggunakan pahat dan palu secara hati-hati.",
+                "Bersihkan sisa perekat dan kotoran pada permukaan dasar lantai.",
+                "Siapkan keramik pengganti dengan ukuran yang sesuai.",
+                "Aplikasikan perekat keramik secara merata pada permukaan dasar lantai.",
+                "Pasang keramik pengganti dan sesuaikan elevasinya dengan keramik di sekitarnya.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah menggunakan nat keramik.",
+                "Bersihkan sisa nat dan periksa hasil pemasangan."
             ],
-            rekomendasi="Jika gumpil berada di tepi ambang pintu berisiko tersandung atau meluas, pasang list penutup transisi aluminium/kuningan."
+            rekomendasi="Gunakan bantalan pelindung pada kaki furnitur berat agar sudut permukaan keramik tidak mudah gumpil akibat gesekan/benturan."
+        ),
+        "A.4.4.3.10.JT": _make_ahsp(
+            kode="A.4.4.3.10.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Lantai",
+            elemen_terkait="Lantai",
+            sub_kerusakan="Nat keramik rusak atau terkelupas",
+            nama="Pengisian ulang nat keramik",
+            satuan="m2",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.45,
+            bobot_fungsi=0.25,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.090, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.090, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Bahan Pengisi Nat Keramik (Tile Grout)", "koef": 0.500, "satuan": "kg", "harga_satuan": 24000},
+                {"bahan": "Spons Lembap & Alat Pengisi Nat", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
+            ],
+            keterangan="Bahan pengisi celah antarkeramik terkikis, retak, atau terlepas.",
+            penyebab=[
+                "Campuran bahan pengisi nat tidak sesuai.",
+                "Proses pemasangan nat kurang sempurna.",
+                "Pergerakan atau getaran pada lantai.",
+                "Paparan air dan bahan pembersih kimia secara terus-menerus."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi nat dan tandai bagian yang mengalami keretakan, pengikisan, atau terlepas.",
+                "Kerok nat lama yang rusak menggunakan alat pengikis nat.",
+                "Bersihkan celah nat dari sisa nat, debu, dan kotoran.",
+                "Siapkan bahan pengisi nat keramik sesuai komposisi yang tepat.",
+                "Masukkan bahan nat ke dalam celah menggunakan alat pengisi nat.",
+                "Pastikan seluruh celah antarkeramik terisi penuh dan padat.",
+                "Bersihkan sisa nat pada permukaan keramik menggunakan spons lembap.",
+                "Tunggu hingga nat mengering dan mengeras.",
+                "Periksa hasil pengisian untuk memastikan seluruh celah tertutup rapat dan permukaan nat rata."
+            ],
+            rekomendasi="Hindari penggunaan cairan pembersih asam keras agar bahan pengisi nat lantai tidak mudah terkikis."
+        ),
+        "A.4.4.3.17.JT": _make_ahsp(
+            kode="A.4.4.3.17.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Lantai",
+            elemen_terkait="Lantai",
+            sub_kerusakan="Keramik lantai lepas",
+            nama="Pemasangan ulang keramik",
+            satuan="m2",
+            tingkat_keparahan="Sedang",
+            bobot_fisik=0.75,
+            bobot_fungsi=0.55,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.200, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.180, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.018, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.009, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Perekat Keramik Berkualitas", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
+                {"bahan": "Nat Keramik Pengisi Celah", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
+                {"bahan": "Keramik Pengganti (Cadangan Jika Rusak)", "koef": 0.300, "satuan": "m2", "harga_satuan": 125000},
+            ],
+            keterangan="Keramik terlepas dari lapisan perekat atau dasar lantai.",
+            penyebab=[
+                "Daya rekat antara keramik dan lapisan dasar tidak kuat.",
+                "Penggunaan perekat keramik tidak sesuai.",
+                "Permukaan dasar kotor atau berdebu saat pemasangan.",
+                "Campuran perekat tidak sesuai ketentuan."
+            ],
+            langkah_kerja=[
+                "Periksa kondisi keramik yang terlepas.",
+                "Angkat keramik secara hati-hati agar tidak mengalami kerusakan tambahan.",
+                "Bersihkan sisa perekat dan kotoran pada permukaan dasar lantai dan pada keramik.",
+                "Periksa kondisi keramik. Apabila masih utuh, gunakan kembali. Apabila rusak, siapkan keramik pengganti dengan ukuran yang sesuai.",
+                "Aplikasikan perekat keramik secara merata pada permukaan dasar lantai.",
+                "Pasang keramik dan sesuaikan elevasinya dengan keramik di sekitarnya.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah menggunakan nat keramik.",
+                "Bersihkan sisa nat dan periksa hasil pemasangan."
+            ],
+            rekomendasi="Pastikan permukaan dasar lantai bersih dari debu dan gunakan adukan perekat sesuai ketentuan agar daya rekat optimal."
+        ),
+        "A.4.4.3.19.JT": _make_ahsp(
+            kode="A.4.4.3.19.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Lantai",
+            elemen_terkait="Lantai",
+            sub_kerusakan="Lantai mengalami rembesan atau lembap",
+            nama="Perbaikan lapisan kedap air",
+            satuan="m2",
+            tingkat_keparahan="Sedang",
+            bobot_fisik=0.85,
+            bobot_fungsi=0.70,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.160, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Pelapis Kedap Air / Keramik", "koef": 0.150, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang_Ahli"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.015, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Waterproofing Pelapis Kedap Air", "koef": 1.500, "satuan": "kg", "harga_satuan": 65000},
+                {"bahan": "Perekat & Finishing Lantai Pengganti", "koef": 0.500, "satuan": "m2", "harga_satuan": 125000},
+                {"bahan": "Nat Keramik Tahan Air", "koef": 0.500, "satuan": "kg", "harga_satuan": 24000},
+            ],
+            keterangan="Permukaan lantai terlihat basah, lembap, atau mengalami perubahan warna akibat rembesan air.",
+            penyebab=[
+                "Terjadi kebocoran pada instalasi pipa air.",
+                "Lapisan kedap air (waterproofing) mengalami kerusakan.",
+                "Air tanah meresap melalui lapisan lantai.",
+                "Saluran pembuangan air tidak berfungsi dengan baik."
+            ],
+            langkah_kerja=[
+                "Periksa dan identifikasi sumber rembesan air.",
+                "Perbaiki sumber kebocoran atau jalur masuknya air terlebih dahulu.",
+                "Bongkar lapisan lantai pada area yang terdampak jika diperlukan.",
+                "Bersihkan permukaan dari debu dan kotoran.",
+                "Aplikasikan waterproofing secara merata.",
+                "Tunggu hingga lapisan kedap air mengering.",
+                "Lakukan pemeriksaan untuk memastikan rembesan telah berhenti.",
+                "Pasang kembali lapisan finishing lantai setelah lapisan kedap air dinyatakan berfungsi dengan baik."
+            ],
+            rekomendasi="Uji kekedapan lapisan waterproofing terlebih dahulu sebelum memasang kembali lapisan finishing lantai."
+        ),
+        "A.4.4.3.24.JT": _make_ahsp(
+            kode="A.4.4.3.24.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Lantai",
+            elemen_terkait="Lantai",
+            sub_kerusakan="Plint lantai pecah atau lepas",
+            nama="Penggantian plint keramik",
+            satuan="m'",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.55,
+            bobot_fungsi=0.35,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.080, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Keramik", "koef": 0.090, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.009, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Plint Keramik Pengganti (10x60 cm)", "koef": 1.050, "satuan": "m'", "harga_satuan": 38000},
+                {"bahan": "Perekat Keramik & Nat", "koef": 1.200, "satuan": "kg", "harga_satuan": 6500},
+            ],
+            keterangan="Keramik penutup pertemuan lantai dan dinding mengalami kerusakan atau terlepas.",
+            penyebab=[
+                "Terkena benturan saat pemindahan barang atau furnitur.",
+                "Daya rekat perekat plint kurang baik.",
+                "Pemasangan plint tidak sempurna.",
+                "Terjadi pergerakan pada pertemuan dinding dan lantai."
+            ],
+            langkah_kerja=[
+                "Periksa dan tandai bagian plint yang mengalami kerusakan.",
+                "Lepaskan plint yang rusak secara hati-hati.",
+                "Bersihkan sisa perekat pada permukaan dinding.",
+                "Siapkan plint pengganti dengan ukuran, jenis, dan warna yang sesuai.",
+                "Aplikasikan perekat keramik pada bagian belakang plint.",
+                "Pasang plint pada posisi semula dengan memperhatikan kelurusan dan ketinggian pemasangan.",
+                "Tunggu hingga perekat mengering.",
+                "Isi celah sambungan menggunakan nat keramik.",
+                "Bersihkan sisa perekat dan nat."
+            ],
+            rekomendasi="Perhatikan kelurusan garis atas plint dan pastikan perekat merata agar plint tidak mudah lepas saat terkena benturan pel atau furnitur."
+        ),
+        "A.4.4.3.26.JT": _make_ahsp(
+            kode="A.4.4.3.26.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Lantai",
+            elemen_terkait="Lantai",
+            sub_kerusakan="Lapisan finishing lantai terkelupas",
+            nama="Perbaikan atau pelapisan ulang finishing",
+            satuan="m2",
+            tingkat_keparahan="Ringan",
+            bobot_fisik=0.60,
+            bobot_fungsi=0.40,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.100, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Finishing Lantai", "koef": 0.120, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.012, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Bahan Pelapis Finishing Lantai (Epoxy/Coating)", "koef": 0.450, "satuan": "kg", "harga_satuan": 98000},
+                {"bahan": "Kertas Amplas & Kape", "koef": 0.300, "satuan": "lbr", "harga_satuan": 8000},
+            ],
+            keterangan="Lapisan pelindung atau finishing lantai terangkat dan terlepas dari permukaan dasarnya.",
+            penyebab=[
+                "Persiapan permukaan sebelum pelapisan kurang baik.",
+                "Penggunaan bahan finishing tidak sesuai dengan kondisi lantai.",
+                "Kelembapan dari lapisan dasar lantai.",
+                "Gesekan dan beban aktivitas pengguna gedung secara terus-menerus."
+            ],
+            langkah_kerja=[
+                "Periksa dan identifikasi area lapisan finishing yang mengalami kerusakan.",
+                "Kerok lapisan finishing yang mengelupas.",
+                "Bersihkan permukaan dari debu, kotoran, dan sisa lapisan yang tidak melekat.",
+                "Pastikan permukaan lantai dalam kondisi kering.",
+                "Lakukan pengamplasan untuk memperoleh permukaan yang rata.",
+                "Bersihkan debu hasil pengamplasan.",
+                "Aplikasikan bahan finishing baru sesuai jenis material dan spesifikasi lantai.",
+                "Ratakan lapisan finishing secara merata.",
+                "Periksa hasil akhir untuk memastikan lapisan melekat dengan baik dan permukaan terlihat merata."
+            ],
+            rekomendasi="Pastikan dasar lantai kering dan diamplas rata sebelum pengaplikasian bahan finishing baru agar daya rekat maksimal."
         ),
 
-        # ARSITEKTUR 5: ATAP
+        # ARSITEKTUR 5: ATAP (7 Item Sesuai Daftar Kerusakan Arsitektur Gedung Perkuliahan)
         "A.4.5.2.01.JT": _make_ahsp(
             kode="A.4.5.2.01.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Atap",
             elemen_terkait="Atap",
-            sub_kerusakan="Bocor",
-            nama="Perbaikan Penutup Atap Bocor, Flashing Nok/Talang & Pelapisan Anti Bocor",
+            sub_kerusakan="Atap mengalami kebocoran",
+            nama="Penelusuran sumber bocor dan perbaikan atap",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.90,
@@ -1894,26 +2569,35 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Waterproofing Elastomer + Serat Membrane", "koef": 1.250, "satuan": "kg", "harga_satuan": 65000},
-                {"bahan": "Sealant Karet Sekrup / Flashing Bitumen", "koef": 0.400, "satuan": "m2", "harga_satuan": 72000},
-                {"bahan": "Sekrup Roofing Karet Pengganti", "koef": 6.000, "satuan": "buah", "harga_satuan": 1200},
+                {"bahan": "Waterproofing / Pelapis Sambungan Atap", "koef": 1.250, "satuan": "kg", "harga_satuan": 65000},
+                {"bahan": "Penutup Atap / Flashing Pengganti", "koef": 0.400, "satuan": "m2", "harga_satuan": 72000},
+                {"bahan": "Sekrup & Sealant Sambungan", "koef": 6.000, "satuan": "buah", "harga_satuan": 1200},
+            ],
+            keterangan="Kondisi penutup atap atau sambungannya tidak mampu menahan air hujan sehingga air masuk ke bagian dalam bangunan.",
+            penyebab=[
+                "Penutup atap mengalami kerusakan atau retak.",
+                "Sambungan antarpenutup atap tidak rapat.",
+                "Lapisan pelindung atap mengalami kerusakan.",
+                "Talang atau saluran pembuangan air tersumbat."
             ],
             langkah_kerja=[
-                "Telusuri jalur aliran air saat hujan atau uji siram untuk menemukan titik bocor (celah nok, sambungan jurai, atau karet baut getas).",
-                "Bersihkan area sambungan genteng/spandek, flashing dinding, dan talang air dari lumut dan endapan tanah.",
-                "Ganti baut roofing yang karet sealnya getas dan perbaiki kedudukan tumpang tindih (overlap) penutup atap.",
-                "Pasang membrane serat polyester + waterproofing elastomer 2 lapis menyilang pada pertemuan nok, jurai, dan talang.",
-                "Lakukan uji siram air mengalir minimal 15 menit guna memverifikasi tidak ada lagi rembesan ke ruang bawah."
+                "Periksa kondisi atap dan identifikasi area yang mengalami kebocoran.",
+                "Identifikasi sumber kebocoran, seperti genteng rusak atau sambungan terbuka.",
+                "Periksa talang dan saluran pembuangan air, lalu bersihkan apabila tersumbat.",
+                "Bersihkan area yang akan diperbaiki dari kotoran.",
+                "Perbaiki atau ganti penutup atap yang mengalami kerusakan.",
+                "Pastikan posisi penutup atap dan sambungan terpasang dengan benar.",
+                "Lakukan pemeriksaan untuk memastikan kebocoran telah teratasi."
             ],
-            rekomendasi="Periksa rutin seal karet sekrup atap metal dan pertemuan flashing dinding parapet menjelang musim hujan."
+            rekomendasi="Periksa rutin kebersihan talang dan kerapatan sambungan penutup atap menjelang musim hujan."
         ),
         "A.4.5.2.04.JT": _make_ahsp(
             kode="A.4.5.2.04.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Atap",
             elemen_terkait="Atap",
-            sub_kerusakan="Pecah",
-            nama="Pembongkaran & Penggantian Penutup Atap Genteng / Spandek Pecah",
+            sub_kerusakan="Genteng pecah atau retak",
+            nama="Penggantian genteng",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.95,
@@ -1926,26 +2610,33 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Penutup Atap Pengganti (Genteng / Spandek)", "koef": 1.100, "satuan": "m2", "harga_satuan": 115000},
-                {"bahan": "Sekrup / Pengikat Atap & Kawat Pengait", "koef": 8.000, "satuan": "buah", "harga_satuan": 1200},
-                {"bahan": "Adukan Semen / Sealant Sambungan", "koef": 1.500, "satuan": "kg", "harga_satuan": 12000},
+                {"bahan": "Genteng Pengganti (Jenis & Bentuk Sesuai)", "koef": 1.100, "satuan": "m2", "harga_satuan": 115000},
+                {"bahan": "Pengait & Adukan Sambungan", "koef": 1.500, "satuan": "kg", "harga_satuan": 12000},
+            ],
+            keterangan="Genteng mengalami retakan atau pecah akibat benturan maupun penurunan kondisi material.",
+            penyebab=[
+                "Terkena benturan benda keras atau ranting pohon.",
+                "Terinjak saat proses pemeriksaan atau perawatan atap.",
+                "Perubahan suhu yang menyebabkan pemuaian dan penyusutan material.",
+                "Kualitas genteng kurang baik atau sudah mengalami penurunan kekuatan."
             ],
             langkah_kerja=[
-                "Gunakan sabuk pengaman kerja ketinggian (body harness) dan papan pijakan agar beban terdistribusi pada reng/gording.",
-                "Angkat dan keluarkan lembaran atau keping penutup atap yang pecah serta bersihkan dudukan reng.",
-                "Periksa apakah terdapat reng kayu yang patah atau reng baja ringan melendut; perkuat terlebih dahulu bila rusak.",
-                "Pasang keping genteng/lembaran atap pengganti sesuai pola kunci kaitan (interlocking) dan panjang tumpang tindih standar.",
-                "Kencangkan baut/pengait anti angin dan tutup kembali adukan nok jika terdampak pembongkaran."
+                "Periksa dan tandai genteng yang mengalami keretakan atau pecah.",
+                "Lepaskan genteng yang rusak secara hati-hati.",
+                "Bersihkan area pemasangan dari kotoran dan sisa material.",
+                "Siapkan genteng pengganti dengan jenis, ukuran, dan bentuk yang sesuai.",
+                "Pasang genteng pengganti pada posisi semula.",
+                "Pastikan genteng terpasang dengan kuat dan tidak bergeser."
             ],
-            rekomendasi="Saat mengganti atap di area ketinggian, wajib gunakan safety harness dan lakukan pengecekan jarak reng sesuai modul penutup atap baru."
+            rekomendasi="Gunakan papan pijakan saat pemeriksaan di atas atap agar genteng eksisting tidak terinjak dan retak."
         ),
         "A.4.5.2.07.JT": _make_ahsp(
             kode="A.4.5.2.07.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Atap",
             elemen_terkait="Atap",
-            sub_kerusakan="Karat",
-            nama="Pembersihan Korosi Penutup/Rangka Atap Metal & Pelapisan Cat Anti Karat",
+            sub_kerusakan="Penutup atap berkarat",
+            nama="Pembersihan karat dan pengecatan antikarat",
             satuan="m2",
             tingkat_keparahan="Sedang",
             bobot_fisik=0.80,
@@ -1958,56 +2649,35 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.007, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Rust Converter / Primer Epoxy Anti Karat", "koef": 0.250, "satuan": "kg", "harga_satuan": 92000},
-                {"bahan": "Cat Atap Metal Tahan Cuaca (Weatherproof)", "koef": 0.280, "satuan": "kg", "harga_satuan": 78000},
-                {"bahan": "Sikat Kawat & Kain Lap Pembersih", "koef": 0.250, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Cat Dasar Antikarat", "koef": 0.250, "satuan": "kg", "harga_satuan": 92000},
+                {"bahan": "Cat Khusus Atap Metal", "koef": 0.280, "satuan": "kg", "harga_satuan": 78000},
+                {"bahan": "Sikat Kawat & Amplas", "koef": 0.250, "satuan": "buah", "harga_satuan": 15000},
+            ],
+            keterangan="Permukaan penutup atap berbahan logam mengalami korosi dan perubahan warna menjadi cokelat kemerahan.",
+            penyebab=[
+                "Terpapar air hujan dan kelembapan secara terus-menerus.",
+                "Lapisan cat pelindung atau antikarat mengalami kerusakan.",
+                "Permukaan logam tergores sehingga lapisan pelindung terbuka.",
+                "Kurangnya pemeliharaan dan pengecatan ulang."
             ],
             langkah_kerja=[
-                "Gosok dan rontokkan lapisan karat aktif pada atap seng/galvalum/rangka baja memakai sikat kawat hingga bersih.",
-                "Bilas serbuk karat menggunakan air bertekanan rendah dan biarkan kering di bawah sinar matahari.",
-                "Kuaskan rust converter / primer anti karat zinc-rich pada seluruh titik bekas korosi.",
-                "Lapisi cat finishing atap metal tahan UV sebanyak 2 lapis hingga menutup sempurna.",
-                "Untuk titik karat yang sudah berlubang tembus, tambal terlebih dahulu memakai flashing aluminium foil bitumen."
+                "Periksa dan identifikasi bagian penutup atap yang mengalami korosi.",
+                "Bersihkan karat menggunakan sikat kawat atau amplas.",
+                "Bersihkan debu, kotoran, dan sisa karat dari permukaan.",
+                "Pastikan permukaan dalam kondisi bersih dan kering.",
+                "Aplikasikan cat dasar antikarat.",
+                "Lakukan pengecatan ulang menggunakan cat khusus atap.",
+                "Periksa hasil pengecatan untuk memastikan seluruh permukaan terlindungi."
             ],
-            rekomendasi="Jika pelat atap metal mengalami keropos tembus luas (> 30% luasan), pertimbangkan penggantian lembaran atap secara utuh."
-        ),
-        "A.4.5.2.10.JT": _make_ahsp(
-            kode="A.4.5.2.10.JT",
-            bidang="Arsitektur",
-            kategori="Arsitektur - Atap",
-            elemen_terkait="Atap",
-            sub_kerusakan="Kotor",
-            nama="Pembersihan Kotoran Daun, Sampah & Pelancaran Talang Penutup Atap",
-            satuan="m2",
-            tingkat_keparahan="Ringan",
-            bobot_fisik=0.35,
-            bobot_fungsi=0.25,
-            is_struktural=False,
-            upah=[
-                {"tenaga": "Pekerja", "koef": 0.075, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Tukang Atap", "koef": 0.045, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
-                {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
-            ],
-            bahan=[
-                {"bahan": "Karung Pengumpul Sampah & Saringan Talang", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
-                {"bahan": "Air Kerja & Sabun Pembersih Netral", "koef": 0.150, "satuan": "liter", "harga_satuan": 25000},
-            ],
-            langkah_kerja=[
-                "Angkut tumpukan daun kering, ranting, lumpur, dan sampah pada permukaan atap dan saluran talang jurai.",
-                "Masukkan sampah ke dalam karung kerja agar tidak jatuh mengotori area bawah gedung.",
-                "Semprot bersih alur gelombang genteng/spandek serta pipa pembuangan talang tegak.",
-                "Pasang saringan kawat (leaf guard) di mulut roof drain/corong talang untuk mencegah penyumbatan ulang.",
-                "Pastikan aliran air mengalir lancar turun hingga saluran drainase halaman."
-            ],
-            rekomendasi="Jadwalkan pembersihan rutin atap dan talang minimal 2 kali setahun (sebelum dan pertengahan musim penghujan)."
+            rekomendasi="Aplikasikan cat dasar antikarat segera setelah pembersihan karat agar korosi tidak kembali menyebar."
         ),
         "A.4.5.2.12.JT": _make_ahsp(
             kode="A.4.5.2.12.JT",
             bidang="Arsitektur",
             kategori="Arsitektur - Atap",
             elemen_terkait="Atap",
-            sub_kerusakan="Jamur",
-            nama="Pembersihan Lumut/Jamur Atap High-Pressure & Coating Pelindung Genteng",
+            sub_kerusakan="Atap kotor dan berjamur",
+            nama="Pembersihan lumut dan jamur",
             satuan="m2",
             tingkat_keparahan="Ringan",
             bobot_fisik=0.45,
@@ -2015,20 +2685,152 @@ class AHSPKnowledgeBase:
             is_struktural=False,
             upah=[
                 {"tenaga": "Pekerja", "koef": 0.100, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
-                {"tenaga": "Tukang Cat/Atap", "koef": 0.090, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Tukang Atap", "koef": 0.080, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Algicidal / Anti Lumut Atap", "koef": 0.200, "satuan": "liter", "harga_satuan": 55000},
-                {"bahan": "Cat Coating Genteng Anti Jamur & UV", "koef": 0.250, "satuan": "kg", "harga_satuan": 64000},
+                {"bahan": "Cairan Pembersih / Antijamur Atap", "koef": 0.250, "satuan": "liter", "harga_satuan": 55000},
+                {"bahan": "Sikat Halus & Air Bersih", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
+            ],
+            keterangan="Permukaan penutup atap ditumbuhi lumut atau jamur akibat kondisi lembap.",
+            penyebab=[
+                "Kondisi permukaan atap lembap dalam waktu lama.",
+                "Kurangnya paparan sinar matahari akibat terhalang bangunan atau pepohonan.",
+                "Penumpukan air dan kotoran pada permukaan atap.",
+                "Kurangnya pembersihan dan perawatan atap."
             ],
             langkah_kerja=[
-                "Semprot permukaan atap dari arah bubungan turun ke tepi menggunakan jet washer untuk merontokkan lumut dan jamur tebal.",
-                "Semprotkan larutan anti lumut (algicide) secara merata untuk mematikan spora akar jamur di pori-pori genteng.",
-                "Biarkan atap mengering sempurna di bawah sinar matahari selama 1 hari.",
-                "Aplikasikan 2 lapis cat pelindung genteng (roof coating) tahan cuaca agar pori tertutup rapat dan air cepat meluncur turun."
+                "Periksa kondisi permukaan atap dan identifikasi area yang ditumbuhi lumut atau jamur.",
+                "Bersihkan kotoran dan material lepas pada permukaan atap.",
+                "Aplikasikan cairan pembersih atau antijamur pada area yang mengalami pertumbuhan lumut dan jamur.",
+                "Sikat permukaan secara hati-hati agar tidak merusak lapisan pelindung atap.",
+                "Bilas menggunakan air bersih apabila diperlukan.",
+                "Pastikan permukaan atap bersih dan tidak terdapat sisa bahan pembersih."
             ],
-            rekomendasi="Pangkas dahan pohon yang terlalu rindang menaungi atap untuk mengurangi kelembapan berlebih pemicu lumut."
+            rekomendasi="Pangkas dahan pohon yang menaungi atap dan bersihkan penutup atap secara berkala agar tidak lembap."
+        ),
+        "A.4.5.2.14.JT": _make_ahsp(
+            kode="A.4.5.2.14.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Atap",
+            elemen_terkait="Atap",
+            sub_kerusakan="Nok atau bubungan atap rusak",
+            nama="Perbaikan atau penggantian nok",
+            satuan="m'",
+            tingkat_keparahan="Sedang",
+            bobot_fisik=0.85,
+            bobot_fungsi=0.75,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.120, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Atap/Batu", "koef": 0.140, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.014, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.006, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Nok / Bubungan Pengganti", "koef": 1.050, "satuan": "m'", "harga_satuan": 65000},
+                {"bahan": "Mortar Adukan Perekat Nok", "koef": 4.500, "satuan": "kg", "harga_satuan": 3500},
+                {"bahan": "Pelapis Kedap Air Sambungan Nok", "koef": 0.250, "satuan": "kg", "harga_satuan": 65000},
+            ],
+            keterangan="Bagian penutup pertemuan dua bidang atap mengalami keretakan, pecah, atau terlepas.",
+            penyebab=[
+                "Terkena benturan benda keras atau ranting pohon.",
+                "Adukan atau perekat pada bubungan mengalami kerusakan.",
+                "Perubahan suhu menyebabkan pemuaian dan penyusutan material.",
+                "Kesalahan pemasangan nok atau bubungan atap."
+            ],
+            langkah_kerja=[
+                "Periksa dan tandai bagian nok atau bubungan yang mengalami kerusakan.",
+                "Lepaskan nok yang rusak secara hati-hati.",
+                "Bersihkan area pemasangan dari sisa material dan kotoran.",
+                "Siapkan nok pengganti dengan jenis dan ukuran yang sesuai.",
+                "Pasang nok pada posisi semula menggunakan adukan yang sesuai.",
+                "Pastikan nok terpasang lurus, kuat, dan memiliki sambungan yang rapat.",
+                "Rapikan sambungan dan pastikan tidak terdapat celah yang memungkinkan air masuk."
+            ],
+            rekomendasi="Pastikan adukan perekat nok rapat dan tidak ada celah terbuka di pertemuan dua bidang atap."
+        ),
+        "A.4.5.2.16.JT": _make_ahsp(
+            kode="A.4.5.2.16.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Atap",
+            elemen_terkait="Atap",
+            sub_kerusakan="Talang air atap bocor",
+            nama="Penambalan atau penggantian talang",
+            satuan="m'",
+            tingkat_keparahan="Sedang",
+            bobot_fisik=0.80,
+            bobot_fungsi=0.75,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.100, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Atap/Plumbing", "koef": 0.120, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.012, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Talang Pengganti / Bahan Penambal Talang", "koef": 0.600, "satuan": "m'", "harga_satuan": 75000},
+                {"bahan": "Sealant / Pelapis Kedap Air Talang", "koef": 0.350, "satuan": "tube", "harga_satuan": 55000},
+            ],
+            keterangan="Talang air mengalami kebocoran, keretakan, atau kerusakan pada bagian sambungannya.",
+            penyebab=[
+                "Talang mengalami korosi atau pelapukan.",
+                "Sambungan talang tidak rapat.",
+                "Penumpukan daun dan kotoran menyebabkan penyumbatan.",
+                "Kerusakan akibat benturan atau beban berlebih pada talang."
+            ],
+            langkah_kerja=[
+                "Periksa dan tandai bagian talang yang mengalami kebocoran atau kerusakan.",
+                "Bersihkan talang dari daun, lumpur, dan kotoran yang menyebabkan penyumbatan.",
+                "Aplikasikan bahan penambal yang sesuai dengan jenis material talang.",
+                "Ganti bagian talang apabila mengalami kerusakan berat atau korosi yang menyebabkan lubang.",
+                "Pastikan talang terpasang kuat dan memiliki kemiringan yang cukup.",
+                "Alirkan air untuk memeriksa kelancaran pembuangan dan memastikan tidak terdapat kebocoran."
+            ],
+            rekomendasi="Bersihkan talang secara berkala dari tumpukan daun/lumpur dan pastikan kemiringan aliran pembuangan memadai."
+        ),
+        "A.4.5.2.18.JT": _make_ahsp(
+            kode="A.4.5.2.18.JT",
+            bidang="Arsitektur",
+            kategori="Arsitektur - Atap",
+            elemen_terkait="Atap",
+            sub_kerusakan="Rangka atap mengalami korosi",
+            nama="Perbaikan atau penggantian rangka atap",
+            satuan="m2",
+            tingkat_keparahan="Berat",
+            bobot_fisik=1.05,
+            bobot_fungsi=0.95,
+            is_struktural=False,
+            upah=[
+                {"tenaga": "Pekerja", "koef": 0.180, "satuan": "OH", "harga_satuan": UPAH_JATENG["Pekerja"]},
+                {"tenaga": "Tukang Baja / Rangka Ahli", "koef": 0.220, "satuan": "OH", "harga_satuan": UPAH_JATENG["Tukang_Ahli"]},
+                {"tenaga": "Kepala Tukang", "koef": 0.022, "satuan": "OH", "harga_satuan": UPAH_JATENG["Kepala_Tukang"]},
+                {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
+            ],
+            bahan=[
+                {"bahan": "Batang Rangka Pengganti (Baja Ringan/Besi)", "koef": 1.250, "satuan": "m'", "harga_satuan": 45000},
+                {"bahan": "Cat Dasar Antikarat (Primer)", "koef": 0.250, "satuan": "kg", "harga_satuan": 88000},
+                {"bahan": "Cat Pelindung Khusus Logam", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
+            ],
+            keterangan="Terlihat perubahan warna permukaan logam menjadi cokelat kemerahan. Terdapat lapisan karat atau kerak pada permukaan rangka.",
+            penyebab=[
+                "Lapisan cat pelindung atau antikarat mengalami kerusakan.",
+                "Permukaan logam tergores sehingga lapisan pelindung terbuka.",
+                "Kebocoran penutup atap menyebabkan rangka sering terkena air."
+            ],
+            langkah_kerja=[
+                "Periksa dan identifikasi bagian rangka atap yang mengalami korosi.",
+                "Periksa tingkat kerusakan dan kekuatan rangka. Libatkan tenaga ahli struktur apabila korosi tergolong berat.",
+                "Perbaiki sumber kebocoran penutup atap apabila ditemukan.",
+                "Bersihkan permukaan yang berkarat menggunakan sikat kawat atau amplas.",
+                "Hilangkan sisa karat, debu, dan kotoran dari permukaan rangka.",
+                "Ganti bagian rangka yang keropos atau mengalami penurunan kekuatan dengan rangka baru yang memiliki spesifikasi sesuai.",
+                "Pastikan permukaan dalam kondisi bersih dan kering.",
+                "Aplikasikan cat dasar antikarat (primer) secara merata.",
+                "Aplikasikan cat pelindung khusus logam pada permukaan rangka.",
+                "Periksa hasil pelapisan untuk memastikan seluruh bagian yang mengalami korosi telah terlindungi."
+            ],
+            rekomendasi="Libatkan tenaga ahli struktur apabila korosi tergolong berat/keropos dan segera perbaiki sumber kebocoran atap."
         ),
 
         # STRUKTUR BETON BERTULANG
@@ -2179,15 +2981,25 @@ class AHSPKnowledgeBase:
             if "otomatis" in el_clean:
                 if any(k in sub_clean for k in ("tulangan", "rebar", "spalling", "keropos")):
                     return cls.CATALOG["A.4.1.1.20.JT"]
+                # Prioritaskan kecocokan persis terlebih dahulu
+                for item in cls.CATALOG.values():
+                    if sub_clean == item["sub_kerusakan"].lower():
+                        return item
                 for item in cls.CATALOG.values():
                     item_sub = item["sub_kerusakan"].lower()
-                    if sub_clean == item_sub or sub_clean in item_sub or item_sub in sub_clean:
+                    if sub_clean in item_sub or item_sub in sub_clean:
                         return item
+            # Prioritaskan kecocokan persis elemen + sub_kerusakan
+            for item in cls.CATALOG.values():
+                item_el = item["elemen_terkait"].lower()
+                item_sub = item["sub_kerusakan"].lower()
+                if (item_el in el_clean or el_clean in item_el) and sub_clean == item_sub:
+                    return item
             for item in cls.CATALOG.values():
                 item_el = item["elemen_terkait"].lower()
                 item_sub = item["sub_kerusakan"].lower()
                 if (item_el in el_clean or el_clean in item_el) and (
-                    sub_clean == item_sub or sub_clean in item_sub or item_sub in sub_clean
+                    sub_clean in item_sub or item_sub in sub_clean
                 ):
                     return item
 
@@ -2509,48 +3321,46 @@ class AIAgentClient:
             if rust_ratio > 0.09 or (dark_ratio > 0.28 and edge_score > 22):
                 return "Tulangan Terbuka (Exposed Rebar)"
             if green_mold_ratio > 0.10 or dark_ratio > 0.24:
-                return "Jamur"
+                return "Dinding lembap dan berjamur"
             if is_peeling_paint:
                 return "Pengelupasan cat"
-            return "Retak rambut"
+            return "Retak rambut pada dinding"
         if "dinding" in el or "partisi" in el:
             if green_mold_ratio > 0.10 or dark_ratio > 0.22:
-                return "Jamur"
+                return "Dinding lembap dan berjamur"
             if is_peeling_paint or rust_ratio > 0.15 or (std_lum > 48 and bright_ratio > 0.25):
                 return "Pengelupasan cat"
-            return "Retak rambut" if edge_score > 16 else "Cat menggelembung"
+            return "Retak rambut pada dinding" if edge_score > 16 else "Cat menggelembung"
         if "plafon" in el:
-            if green_mold_ratio > 0.10 or dark_ratio > 0.20:
-                return "Jamur"
-            if warm_stain_ratio > 0.16 or rust_ratio > 0.10:
-                return "Kebocoran"
-            return "Retak" if edge_score > 18 else "Rusak"
+            if green_mold_ratio > 0.10 or dark_ratio > 0.20 or warm_stain_ratio > 0.16 or rust_ratio > 0.10:
+                return "Plafon kotor dan berjamur"
+            return "Plafon retak" if edge_score > 18 else "Plafon berlubang"
         if "pintu" in el or "jendela" in el:
             if rust_ratio > 0.12:
-                return "Karat"
+                return "Kusen atau rangka besi berkarat"
             if edge_score > 25:
-                return "Kaca retak"
+                return "Kaca jendela retak atau pecah"
             if dark_ratio > 0.22 or green_mold_ratio > 0.08:
-                return "Pelapukan"
-            return "Kotor" if std_lum < 38 else "Sealent"
+                return "Kusen kayu mengalami pelapukan"
+            return "Pintu dan jendela kotor" if std_lum < 38 else "Sealant kaca rusak atau terlepas"
         if "lantai" in el and "dak" not in el:
-            if green_mold_ratio > 0.10 or dark_ratio > 0.22:
-                return "Berjamur"
+            if green_mold_ratio > 0.10 or dark_ratio > 0.22 or warm_stain_ratio > 0.12:
+                return "Lantai kotor atau berjamur"
             if edge_score > 24:
-                return "Pecah"
+                return "Keramik lantai pecah"
             if edge_score > 16:
-                return "Retak"
+                return "Keramik lantai retak"
             if std_lum > 52:
-                return "Gumpil"
-            return "Kotor" if warm_stain_ratio > 0.12 else "Popping"
+                return "Permukaan keramik gumpil"
+            return "Lantai mengalami popping (terangkat)"
         if "atap" in el and "dak" not in el:
             if rust_ratio > 0.12:
-                return "Karat"
+                return "Penutup atap berkarat"
             if green_mold_ratio > 0.10 or dark_ratio > 0.22:
-                return "Jamur"
+                return "Atap kotor dan berjamur"
             if edge_score > 20:
-                return "Pecah"
-            return "Bocor" if warm_stain_ratio > 0.15 else "Kotor"
+                return "Genteng pecah atau retak"
+            return "Atap mengalami kebocoran"
         if "balok" in el or "kolom" in el:
             if rust_ratio > 0.09 or dark_ratio > 0.25:
                 return "Tulangan Terbuka (Exposed Rebar)"
@@ -2607,7 +3417,7 @@ class AIAgentClient:
                     "jenis_kerusakan": "Cat Dinding Mengelupas, Mengapur & Berjamur (Efflorescence)",
                     "tingkat_keparahan": item["tingkat_keparahan"],
                 }
-            item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", "Retak rambut")
+            item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", "Retak rambut pada dinding")
             return {
                 "kode_ahsp": item["kode"],
                 "elemen_terkait": item["elemen_terkait"],
@@ -2623,7 +3433,7 @@ class AIAgentClient:
                     "jenis_kerusakan": "Besi Tulangan Terbuka & Keropos Beton (Exposed Rebar)",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Pecah" if "spalling" in c_lower else ("Berjamur" if "efflorescence" in c_lower else "Retak")
+            sub = "Keramik lantai pecah" if "spalling" in c_lower else ("Lantai kotor atau berjamur" if "efflorescence" in c_lower else "Keramik lantai retak")
             item = AHSPKnowledgeBase.find_by_element_and_defect("Lantai", sub)
         elif "plafon" in el_lower:
             if "rebar" in c_lower:
@@ -2633,7 +3443,7 @@ class AIAgentClient:
                     "jenis_kerusakan": "Besi Tulangan Terbuka & Keropos Beton (Exposed Rebar)",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Rusak" if "spalling" in c_lower else ("Kebocoran" if "efflorescence" in c_lower else "Retak")
+            sub = "Plafon berlubang" if "spalling" in c_lower else ("Plafon kotor dan berjamur" if "efflorescence" in c_lower else "Plafon retak")
             item = AHSPKnowledgeBase.find_by_element_and_defect("Plafon", sub)
         elif "pintu" in el_lower or "jendela" in el_lower:
             if "rebar" in c_lower:
@@ -2643,7 +3453,7 @@ class AIAgentClient:
                     "jenis_kerusakan": "Besi Tulangan Terbuka & Keropos Beton (Exposed Rebar)",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Kaca retak" if "crack" in c_lower else ("Pelapukan" if "spalling" in c_lower else "Karat")
+            sub = "Kaca jendela retak atau pecah" if "crack" in c_lower else ("Kusen kayu mengalami pelapukan" if "spalling" in c_lower else "Kusen atau rangka besi berkarat")
             item = AHSPKnowledgeBase.find_by_element_and_defect("Pintu dan Jendela", sub)
         elif "atap" in el_lower and "dak" not in el_lower:
             if "rebar" in c_lower:
@@ -2660,7 +3470,7 @@ class AIAgentClient:
                     "jenis_kerusakan": "Spalling / Keropos Beton & Selimut Terkelupas",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Pecah" if "crack" in c_lower else ("Jamur" if "efflorescence" in c_lower else "Karat")
+            sub = "Genteng pecah atau retak" if "crack" in c_lower else ("Atap kotor dan berjamur" if "efflorescence" in c_lower else "Penutup atap berkarat")
             item = AHSPKnowledgeBase.find_by_element_and_defect("Atap", sub)
         elif "dinding" in el_lower or "partisi" in el_lower:
             if "rebar" in c_lower:
@@ -2677,7 +3487,7 @@ class AIAgentClient:
                     "jenis_kerusakan": "Spalling / Keropos Beton & Selimut Terkelupas",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Jamur" if "efflorescence" in c_lower else "Retak rambut"
+            sub = "Dinding lembap dan berjamur" if "efflorescence" in c_lower else "Retak rambut pada dinding"
             item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", sub)
         elif "balok" in el_lower or "kolom" in el_lower:
             el_label = "Balok Beton Bertulang" if "balok" in el_lower else "Kolom Struktur Beton"
@@ -2753,7 +3563,9 @@ class AIAgentClient:
             "satuan": ahsp_item["satuan"],
             "harga_satuan": harga_satuan,
             "total_biaya": total_biaya,
-            "langkah_kerja": ahsp_item["langkah_kerja"],
+            "keterangan": ahsp_item.get("keterangan", ""),
+            "penyebab": ahsp_item.get("penyebab", []),
+            "langkah_kerja": ahsp_item.get("langkah_kerja", []),
             "rekomendasi": ahsp_item["rekomendasi"],
             "acuan_regulasi": "AHSP Dinas Bina Marga & Cipta Karya Provinsi Jawa Tengah 2023",
             "detected_boxes": detected_boxes or [],
@@ -3768,6 +4580,14 @@ class PDFReportGenerator:
         # 6. LANGKAH-LANGKAH PERBAIKAN & REKOMENDASI TEKNIS (URUTAN 4)
         # -----------------------------------------------------------------------------------------
         story.append(Paragraph("4. LANGKAH-LANGKAH PERBAIKAN & REKOMENDASI TEKNIS", doc_header_style))
+        if len(data_list) == 1:
+            if target_item.get("keterangan"):
+                story.append(Paragraph(f"<b>Keterangan Kerusakan:</b> {target_item.get('keterangan')}", body_small_left))
+                story.append(Spacer(1, 2))
+            if target_item.get("penyebab"):
+                penyebab_joined = "; ".join(f"{p_idx}. {p_txt}" for p_idx, p_txt in enumerate(target_item.get("penyebab", []), start=1))
+                story.append(Paragraph(f"<b>Penyebab Umum:</b> {penyebab_joined}", body_small_left))
+                story.append(Spacer(1, 3))
         if len(data_list) == 1 and target_item.get("langkah_kerja"):
             for s_idx, step_txt in enumerate(target_item.get("langkah_kerja", []), start=1):
                 story.append(Paragraph(f"<b>Tahap {s_idx}:</b> {step_txt}", body_small_left))
@@ -4092,7 +4912,7 @@ if menu == "📊 Dashboard Utama & Input Data":
         is_lantai = ("lantai" in objek_inspeksi_pilihan.lower() and "dak" not in objek_inspeksi_pilihan.lower())
 
         metode_opts = ["Input Volume Langsung (Opname)", "📐 Hitung dari Dimensi (Panjang × Lebar / Linier)"]
-        if is_lantai:
+        if is_lantai or "keramik" in jenis_kerusakan_pilihan.lower():
             metode_opts.append("🧱 Hitung per Keping Keramik (1 buah, dst.)")
 
         metode_vol = st.radio(
@@ -4514,6 +5334,29 @@ if menu == "📊 Dashboard Utama & Input Data":
 
         # Langkah-Langkah Perbaikan & Metode Kerja Standar (Format Tabel Standar seperti Formulir IKBG)
         with st.expander("🛠️ Langkah-Langkah Perbaikan & Metode Kerja Standar", expanded=True):
+            ket_txt = res.get("keterangan", "")
+            penyebab_list = res.get("penyebab", [])
+            if ket_txt or penyebab_list:
+                c_ket, c_pen = st.columns(2)
+                with c_ket:
+                    if ket_txt:
+                        st.markdown(f"""
+                        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; height:100%;">
+                            <div style="font-size:0.78rem; font-weight:800; color:#0f172a; text-transform:uppercase; margin-bottom:4px;">📌 Keterangan Kerusakan</div>
+                            <div style="font-size:0.86rem; color:#334155; line-height:1.45;">{ket_txt}</div>
+                        </div>
+                        """, unsafe_allow_html=True)
+                with c_pen:
+                    if penyebab_list:
+                        pen_html = "".join(f"<li style='margin-bottom:2px;'>{p}</li>" for p in penyebab_list)
+                        st.markdown(f"""
+                        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 14px; height:100%;">
+                            <div style="font-size:0.78rem; font-weight:800; color:#92400e; text-transform:uppercase; margin-bottom:4px;">🔍 Kemungkinan Penyebab</div>
+                            <ol style="font-size:0.84rem; color:#451a03; margin:0 0 0 18px; padding:0; line-height:1.4;">{pen_html}</ol>
+                        </div>
+                        """, unsafe_allow_html=True)
+                st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
             steps_list = res.get("langkah_kerja", [])
             if steps_list:
                 df_steps = pd.DataFrame([
