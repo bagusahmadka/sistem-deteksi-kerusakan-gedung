@@ -13,7 +13,7 @@ import json
 import base64
 import sqlite3
 import requests
-from datetime import datetime, date
+from datetime import datetime, date, timedelta, timezone
 from typing import Dict, Any, List, Optional, Tuple
 
 import streamlit as st
@@ -30,6 +30,48 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
+
+
+# ==================================================================================================
+# 0. WAKTU PERANGKAT (ZONA WAKTU BROWSER PENGGUNA, FALLBACK WIB)
+# ==================================================================================================
+_WIB = timezone(timedelta(hours=7))
+
+
+def get_device_now() -> datetime:
+    """Waktu saat ini sesuai zona waktu perangkat pengakses (server cloud berjalan di UTC, bukan WIB)."""
+    tz_name = None
+    try:
+        tz_name = getattr(st.context, "timezone", None)
+    except Exception:
+        tz_name = None
+    if tz_name:
+        try:
+            from zoneinfo import ZoneInfo
+            return datetime.now(ZoneInfo(tz_name))
+        except Exception:
+            pass
+    try:
+        off = getattr(st.context, "timezone_offset", None)
+        if off is not None:
+            # timezone_offset mengikuti JS getTimezoneOffset (menit, dibalik: WIB = -420)
+            return datetime.now(timezone(timedelta(minutes=-int(off))))
+    except Exception:
+        pass
+    return datetime.now(_WIB)
+
+
+def zona_label(dt: Optional[datetime] = None) -> str:
+    """Label zona waktu Indonesia (WIB/WITA/WIT) sesuai offset perangkat."""
+    dt = dt or get_device_now()
+    jam = (dt.utcoffset() or timedelta(hours=7)).total_seconds() / 3600
+    return {7.0: "WIB", 8.0: "WITA", 9.0: "WIT"}.get(jam, f"UTC{jam:+g}")
+
+
+def device_now_naive() -> datetime:
+    """Waktu perangkat tanpa info zona (untuk strftime / time_input)."""
+    return get_device_now().replace(tzinfo=None)
+
 
 
 # ==================================================================================================
@@ -3539,7 +3581,7 @@ class AIAgentClient:
         atau endpoint API eksternal via protokol HTTP POST JSON.
         """
         base64_encoded_img = base64.b64encode(image_bytes).decode("utf-8")
-        current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        current_time = device_now_naive().strftime("%Y-%m-%d %H:%M:%S")
 
         payload = {
             "image_base64": base64_encoded_img,
@@ -3989,7 +4031,7 @@ class AIAgentClient:
             "mode": mode_label,
             "is_live_api": False,
             "is_yolo_active": is_yolo_active,
-            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "timestamp": device_now_naive().strftime("%Y-%m-%d %H:%M:%S"),
             "filename": filename,
             "elemen_gedung": elemen_final,
             "jenis_kerusakan": kerusakan_final,
@@ -4623,7 +4665,7 @@ class PDFReportGenerator:
         story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor('#0F172A'), spaceBefore=2, spaceAfter=6))
 
         # 2. METADATA DOKUMEN INSPEKSI
-        doc_no = f"BA-PBG/JATENG/{datetime.now().strftime('%Y%m%d')}/{len(data_list):03d}"
+        doc_no = f"BA-PBG/JATENG/{device_now_naive().strftime('%Y%m%d')}/{len(data_list):03d}"
 
         target_item = data_list[0] if data_list else {}
         nama_gedung = target_item.get("nama_gedung") or "Bangunan Gedung"
@@ -4632,14 +4674,14 @@ class PDFReportGenerator:
         objek_inspeksi = target_item.get("objek_inspeksi") or target_item.get("elemen_gedung") or "-"
 
         raw_tgl = str(target_item.get("tanggal") or "").strip()
-        if raw_tgl and "WIB" in raw_tgl:
+        if raw_tgl and any(z in raw_tgl for z in ("WIB", "WITA", "WIT")):
             tanggal_inspeksi = raw_tgl
         elif raw_tgl:
-            tanggal_inspeksi = f"{raw_tgl} - {datetime.now().strftime('%H:%M')} WIB"
+            tanggal_inspeksi = f"{raw_tgl} - {device_now_naive().strftime('%H:%M')} {zona_label()}"
         else:
-            now_dt = datetime.now()
+            now_dt = device_now_naive()
             bulan_id = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
-            tanggal_inspeksi = f"{now_dt.day:02d} {bulan_id[now_dt.month]} {now_dt.year} - {now_dt.strftime('%H:%M')} WIB"
+            tanggal_inspeksi = f"{now_dt.day:02d} {bulan_id[now_dt.month]} {now_dt.year} - {now_dt.strftime('%H:%M')} {zona_label()}"
 
         meta_data = [
             [
@@ -5240,21 +5282,22 @@ if menu == "📊 Dashboard Utama & Input Data":
             with col_id4:
                 tanggal_inspeksi_obj = st.date_input(
                     "Tanggal Inspeksi:",
-                    value=st.session_state.get("inp_tanggal_obj", date.today()),
+                    value=st.session_state.get("inp_tanggal_obj", device_now_naive().date()),
                     format="DD/MM/YYYY",
                     help="Pilih tanggal pelaksanaan inspeksi lapangan."
                 )
 
             col_id5, col_id6 = st.columns(2)
             with col_id5:
-                now_curr = datetime.now()
+                now_curr = device_now_naive()
+                zona_curr = zona_label()
                 jam_val = st.session_state.get("inp_jam_obj", now_curr.time())
                 jam_inspeksi_obj = st.time_input(
-                    "Jam / Waktu Inspeksi (WIB):",
+                    f"Jam / Waktu Inspeksi ({zona_curr}):",
                     value=jam_val,
-                    help="Jam inspeksi real-time sesuai perangkat (WIB). Otomatis akurat dan dapat disesuaikan."
+                    help="Jam inspeksi real-time sesuai zona waktu perangkat Anda. Otomatis akurat dan dapat disesuaikan."
                 )
-                st.caption(f"🕒 Waktu perangkat saat ini: **{now_curr.strftime('%H:%M:%S')} WIB**")
+                st.caption(f"🕒 Waktu perangkat saat ini: **{now_curr.strftime('%H:%M:%S')} {zona_curr}**")
             with col_id6:
                 auto_coord_default = st.session_state.get("inp_koordinat") or get_auto_coordinates()
                 koordinat_input = st.text_input(
@@ -5298,7 +5341,7 @@ if menu == "📊 Dashboard Utama & Input Data":
                 "Juli", "Agustus", "September", "Oktober", "November", "Desember"
             ]
             jam_str = jam_inspeksi_obj.strftime("%H:%M")
-            tanggal_formatted = f"{tanggal_inspeksi_obj.day:02d} {bulan_id[tanggal_inspeksi_obj.month]} {tanggal_inspeksi_obj.year} - {jam_str} WIB"
+            tanggal_formatted = f"{tanggal_inspeksi_obj.day:02d} {bulan_id[tanggal_inspeksi_obj.month]} {tanggal_inspeksi_obj.year} - {jam_str} {zona_label()}"
 
             st.session_state["inp_gedung"] = nama_gedung_input
             st.session_state["inp_lokasi"] = lokasi_lantai_input
@@ -5425,7 +5468,7 @@ if menu == "📊 Dashboard Utama & Input Data":
                 st.download_button(
                     label="📸 Unduh Citra Deteksi AI (.jpg)",
                     data=st.session_state.annotated_img_bytes,
-                    file_name=f"Deteksi_AI_{elemen_tag}_{datetime.now().strftime('%Y%m%d_%H%M')}.jpg",
+                    file_name=f"Deteksi_AI_{elemen_tag}_{device_now_naive().strftime('%Y%m%d_%H%M')}.jpg",
                     mime="image/jpeg",
                     use_container_width=True
                 )
@@ -6068,7 +6111,7 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
         st.download_button(
             label="📄 Ekspor Formulir Data Kerusakan (PDF)",
             data=pdf_data,
-            file_name=f"Formulir_Data_Kerusakan_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf",
+            file_name=f"Formulir_Data_Kerusakan_{device_now_naive().strftime('%Y%m%d_%H%M')}.pdf",
             mime="application/pdf",
             type="primary",
             use_container_width=True
