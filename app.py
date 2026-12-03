@@ -14,7 +14,7 @@ import base64
 import sqlite3
 import requests
 from datetime import datetime, date
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 
 import streamlit as st
 import pandas as pd
