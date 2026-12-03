@@ -1093,7 +1093,7 @@ class DatabaseManager:
                 "2026-11-01 09:30", "Gedung Kuliah Terpadu", "Lantai 2 - Selasar Barat", "Ahmad Fajar, S.T.",
                 "-7.005100, 110.438100", "Struktur - Balok Beton Bertulang",
                 "Balok Beton Bertulang", "Retak Diagonal Geser/Lentur Balok", "A.4.1.1.18.JT",
-                4.5, "m'", 294860, 1326870,
+                4.5, "m'", 256784, 1155528,
                 "Injeksi resin epoxy bertekanan rendah pada balok lantai 2 as C-4 untuk mengembalikan monolititas beton.",
                 18.0, 25.0
             ),
@@ -1101,23 +1101,23 @@ class DatabaseManager:
                 "2026-11-02 11:15", "Gedung Kuliah Terpadu", "Lantai 1 - Ruang 103", "Ahmad Fajar, S.T.",
                 "-7.005100, 110.438100", "Arsitektur - Dinding dan Partisi",
                 "Dinding dan Partisi", "Retak Rambut", "A.4.4.1.25.JT",
-                3.0, "m2", 95163, 285489,
-                "Pembersihan alur retak bentuk V, aplikasi elastomeric sealant, acian polimer dan pengecatan ulang.",
+                3.0, "m2", 101383, 304149,
+                "Pembersihan alur retak bentuk V, pendempulan dinding (C.4), dan pengecatan ulang tembok lama (D.5).",
                 32.0, 9.4
             ),
             (
                 "2026-11-03 14:00", "Gedung Kuliah Terpadu", "Lantai 1 - Ruang 105", "Ahmad Fajar, S.T.",
                 "-7.005100, 110.438100", "Arsitektur - Lantai",
                 "Lantai", "Pecah (1 Keramik 60x60)", "A.4.4.3.02.JT",
-                0.36, "m2", 268180, 96545,
-                "Pembongkaran 1 keping keramik pecah secara hati-hati dengan gerinda nat agar tidak merusak keramik sebelahnya, lalu pasang ulang dengan mortar perekat.",
+                0.36, "m2", 159617, 57462,
+                "Pembongkaran 1 keping keramik pecah (E.3) secara hati-hati dengan gerinda nat, lalu pasang ulang Homogenous Tile 60x60 cm (E.1).",
                 20.0, 1.8
             ),
             (
                 "2026-11-04 10:45", "Gedung Kuliah Terpadu", "Lantai Dasar - Kolom K-02", "Ahmad Fajar, S.T.",
                 "-7.005100, 110.438100", "Struktur - Kolom Struktur Beton",
                 "Kolom Struktur Beton", "Spalling / Beton Terkelupas & Tulangan Terbuka", "A.4.1.1.20.JT",
-                3.2, "m2", 293135, 938032,
+                3.2, "m2", 381821, 1221827,
                 "Chipping beton rapuh, pembersihan karat tulangan baja, pelapisan zinc-rich primer, dan patching polymer mortar.",
                 8.0, 40.0
             )
@@ -1883,6 +1883,52 @@ def _compose_ahsp_2025(codes: List[str]) -> Tuple[List[Dict[str, Any]], List[Dic
         for k, v in bahan_map.items()
     ]
     return upah_list, bahan_list
+
+
+# Rekapitulasi Harga Satuan Pekerjaan (HSP) Resmi - Rencana Anggaran Biaya (A.1 s.d. H.2)
+HSP_RESMI_2025: Dict[str, Dict[str, Any]] = {
+    "A.1": {"kategori": "Pekerjaan Penutup Atap", "uraian": "Pemasangan 1 m2 Atap Genteng Kodok Glazuur", "satuan": "m2", "hsp": 160088.50},
+    "A.2": {"kategori": "Pekerjaan Penutup Atap", "uraian": "Pemasangan 1 m' Nok/Bubung Genteng Kodok Glazuur", "satuan": "m'", "hsp": 183757.86},
+    "A.3": {"kategori": "Pekerjaan Penutup Atap", "uraian": "Pemasangan 1 m' Talang Datar/Jurai Seng BJLS 28 Lebar 90 cm", "satuan": "m'", "hsp": 292141.19},
+    "A.4": {"kategori": "Pekerjaan Penutup Atap", "uraian": "Pencucian 1 m2 Bidang Permukaan Atap", "satuan": "m2", "hsp": 26339.50},
+    "B.1": {"kategori": "Pekerjaan Langit-langit Plafon", "uraian": "Pemasangan 1 m2 Langit-langit (Plafon) Papan Gypsum, Tebal 9 mm", "satuan": "m2", "hsp": 61020.36},
+    "B.2": {"kategori": "Pekerjaan Langit-langit Plafon", "uraian": "Pemasangan 1 m' List Langit-langit (Plafon) Gypsum", "satuan": "m'", "hsp": 14581.16},
+    "B.3": {"kategori": "Pekerjaan Langit-langit Plafon", "uraian": "Pemasangan 1 m2 Rangka Besi Hollow Galvanis 40.40 mm, Modul 60 x 60 cm, untuk Langit-langit (Plafon)", "satuan": "m2", "hsp": 177321.65},
+    "B.4": {"kategori": "Pekerjaan Langit-langit Plafon", "uraian": "Pembersihan Langit-langit dan List (Plafon)", "satuan": "m2", "hsp": 25800.50},
+    "B.5": {"kategori": "Pekerjaan Langit-langit Plafon", "uraian": "Pembongkaran Langit-langit (Plafon)", "satuan": "m2", "hsp": 128907.90},
+    "B.6": {"kategori": "Pekerjaan Langit-langit Plafon", "uraian": "Pendempulan Langit-langit (Plafon)", "satuan": "m2", "hsp": 66141.90},
+    "C.1": {"kategori": "Pekerjaan Dinding dan Partisi", "uraian": "Pembongkaran Lapisan Dinding", "satuan": "m2", "hsp": 52077.85},
+    "C.2": {"kategori": "Pekerjaan Dinding dan Partisi", "uraian": "Pemasangan 1 m2 Plesteran 1SP : 3PP Tebal 15mm", "satuan": "m2", "hsp": 85598.70},
+    "C.3": {"kategori": "Pekerjaan Dinding dan Partisi", "uraian": "Pemasangan 1 m2 Acian", "satuan": "m2", "hsp": 56992.10},
+    "C.4": {"kategori": "Pekerjaan Dinding dan Partisi", "uraian": "Pendempulan Dinding", "satuan": "m2", "hsp": 66141.90},
+    "D.1": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pengikisan/Pengerokan 1 m2 Permukaan Cat Lama", "satuan": "m2", "hsp": 26405.50},
+    "D.2": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pencucian 1 m2 Bidang Permukaan Tembok yang Pernah Dicat", "satuan": "m2", "hsp": 26339.50},
+    "D.3": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pengerokan 1 m2 Karat pada Permukaan Baja Cara Manual", "satuan": "m2", "hsp": 32477.50},
+    "D.4": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pengecatan 1 m2 Bidang Kayu Baru (1 Lapis Plamuur, 1 Lapis Cat Dasar, 2 Lapis Cat Penutup)", "satuan": "m2", "hsp": 59171.49},
+    "D.5": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pengecatan 1 m2 Tembok Lama (1 Lapis Cat Dasar, 2 Lapis Cat Penutup)", "satuan": "m2", "hsp": 35240.70},
+    "D.6": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pengecatan 1 m2 Permukaan Baja Galvanis 3 Lapis Cat Terakhir secara Semprot", "satuan": "m2", "hsp": 87907.60},
+    "D.7": {"kategori": "Pekerjaan Pengecatan dan Pelituran", "uraian": "Pengecatan 1 m2 Plafond (1 Lapis Cat Dasar dan 2 Lapis Cat Penutup)", "satuan": "m2", "hsp": 39752.35},
+    "E.1": {"kategori": "Pekerjaan Penutup Lantai", "uraian": "Pemasangan 1 m2 Lantai Homogenous Tile Ukuran 60 cm x 60 cm (1SP : 2PP)", "satuan": "m2", "hsp": 139205.77},
+    "E.2": {"kategori": "Pekerjaan Penutup Lantai", "uraian": "Pemasangan 1 m' Plint Homogenous Tile Ukuran 10 s.d. 15 cm x 60 cm (1SP : 2PP)", "satuan": "m'", "hsp": 45040.93},
+    "E.3": {"kategori": "Pekerjaan Penutup Lantai", "uraian": "Pembongkaran 1 m2 Keramik Lantai", "satuan": "m2", "hsp": 20411.60},
+    "E.4": {"kategori": "Pekerjaan Penutup Lantai", "uraian": "Pembersihan 1 m2 Keramik Lantai Berkerak dan Kotor", "satuan": "m2", "hsp": 26035.68},
+    "E.5": {"kategori": "Pekerjaan Penutup Lantai", "uraian": "Pengisian nat keramik lantai", "satuan": "m2", "hsp": 25763.65},
+    "F.1": {"kategori": "Pekerjaan Dinding Keramik", "uraian": "Pemasangan 1 m2 Dinding Keramik 20 x 20 cm (1SP : 2PP)", "satuan": "m2", "hsp": 132029.04},
+    "F.2": {"kategori": "Pekerjaan Dinding Keramik", "uraian": "Pembongkaran 1 m2 Keramik Dinding", "satuan": "m2", "hsp": 20411.60},
+    "F.3": {"kategori": "Pekerjaan Dinding Keramik", "uraian": "Pembersihan 1 m2 Keramik Dinding Berkerak dan Kotor", "satuan": "m2", "hsp": 26035.68},
+    "F.4": {"kategori": "Pekerjaan Dinding Keramik", "uraian": "Pengisian nat keramik dinding", "satuan": "m2", "hsp": 25763.65},
+    "G.1": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pencucian 1 buah Pintu dan Jendela", "satuan": "buah", "hsp": 26339.50},
+    "G.2": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pembuatan 1 m2 Pintu dan Jendela Jalusi Kayu Kelas I atau II", "satuan": "m2", "hsp": 1241934.32},
+    "G.3": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pemasangan 1 m2 Jendela Nako Aluminium", "satuan": "m2", "hsp": 379447.64},
+    "G.4": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pemasangan 1 m' Kusen Aluminium", "satuan": "m'", "hsp": 174421.50},
+    "G.5": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pembuatan dan Pemasangan 1 m' Kusen Pintu dan Kusen Jendela, Kayu Kelas I Ukuran 6 cm x 12 cm", "satuan": "m'", "hsp": 192808.84},
+    "G.6": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pengikisan/Pengerokan Sealant", "satuan": "m'", "hsp": 26405.50},
+    "G.7": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pemasangan Sealant", "satuan": "m'", "hsp": 27918.00},
+    "G.8": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pembongkaran dan pembersihan karet jendela", "satuan": "m'", "hsp": 26427.50},
+    "G.9": {"kategori": "Pekerjaan Pintu dan Jendela", "uraian": "Pemasangan karet jendela", "satuan": "m'", "hsp": 28429.50},
+    "H.1": {"kategori": "Pekerjaan Kaca", "uraian": "Pemasangan 1 m2 Kaca Polos Tebal 5 mm", "satuan": "m2", "hsp": 186686.50},
+    "H.2": {"kategori": "Pekerjaan Kaca", "uraian": "Pembongkaran Kaca", "satuan": "m2", "hsp": 28077.50},
+}
 
 
 class AHSPKnowledgeBase:
