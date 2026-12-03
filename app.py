@@ -6167,6 +6167,6 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
 st.markdown("""
 <div style="text-align: center; margin-top: 50px; padding: 24px 0; border-top: 1.5px solid #cbd5e1; font-size: 0.86rem; color: #1e293b; font-weight: 500;">
     <b style="color: #0f172a; font-weight: 800;">SIPEKA (Sistem Deteksi Kerusakan Gedung)</b><br>
-    Manajemen Pemeliharaan &amp; Perawatan Bangunan Gedung | Standar Acuan: <span style="color: #0f172a; font-weight: 700;">AHSP Dinas PU Bina Marga &amp; Cipta Karya Jawa Tengah 2023</span>
+    Manajemen Pemeliharaan &amp; Perawatan Bangunan Gedung | Standar Acuan: <span style="color: #0f172a; font-weight: 700;">AHSP Jateng 2025 (SE 73/SE/Dk/2023) &amp; Perwal Semarang No. 55/2025 (TA 2026)</span>
 </div>
 """, unsafe_allow_html=True)
