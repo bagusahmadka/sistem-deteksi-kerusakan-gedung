@@ -1205,17 +1205,86 @@ def _make_ahsp(
     }
 
 
+# Standarisasi Harga Satuan Dasar Upah - Perwal Semarang No. 55 Tahun 2025 (TA 2026, Belum Termasuk PPN)
 UPAH_JATENG = {
-    "Pekerja": 110000,
-    "Tukang": 135000,
-    "Tukang_Ahli": 145000,
-    "Kepala_Tukang": 155000,
-    "Mandor": 165000,
+    "Pekerja": 145000,         # L.01.01 Pekerja (25 Hari Kerja/Bulan)
+    "Tukang": 160000,          # L.02.01 - L.02.16 / L.16.01 Tukang (Batu/Kayu/Besi/Cat/Aluminium/Keramik/Pipa)
+    "Tukang_Ahli": 160000,     # L.02.01 - L.02.16 Tukang Terampil / Konstruksi
+    "Kepala_Tukang": 170000,   # L.03.01 Kepala Tukang
+    "Mandor": 170000,          # L.04.01 Mandor
+}
+
+# Standarisasi Harga Satuan Dasar Bahan & Alat - Perwal Semarang No. 55 Tahun 2025 (TA 2026, Belum Termasuk PPN)
+BAHAN_SEMARANG_2026 = {
+    "Air": 200,                        # M.1 (Ltr)
+    "Ampelas": 4300,                   # M.20 (Lbr)
+    "Kuas": 15800,                     # M.41 (Buah)
+    "Scrap_Dinding": 2900,             # A.257 (Buah)
+    "Sikat_Besi": 2950,                # A.260 (Buah)
+    "Masking_Tape": 7500,              # A.258 (Buah)
+    "Karet_Kaca": 56400,               # A.259 (Roll)
+    "Dempul": 35500,                   # M.144 (Kg)
+    "Plamur_Kayu": 32000,              # M.136 (Kg)
+    "Wood_Filler": 58000,              # M.343 (Kg)
+    "Woodstain": 96000,                # M.344 (Kg)
+    "Cat_Dasar": 47300,                # M.70 (Kg)
+    "Cat_Antara": 68000,               # M.67 (Kg)
+    "Cat_Penutup_Interior": 55400,     # M.74 (Kg)
+    "Cat_Plafond": 45700,              # M.75 (Kg)
+    "Cat_Besi": 67200,                 # M.68 (Kg)
+    "Cat_Galvanis": 80000,             # M.69 (Kg)
+    "Cat_Zyncromate": 41600,           # M.77 (Kg)
+    "Cat_Kayu": 55000,                 # M.72 (Kg)
+    "Cat_Finish_Kayu": 50800,          # M.73 (Kg)
+    "Cat_Epoxy": 105500,               # M.71 (Ltr)
+    "Menie_Besi": 66391,               # M.112 (Kg)
+    "Menie_Kayu": 66391,               # M.113 (Kg)
+    "Politur_Jadi": 61300,             # M.142 (Ltr)
+    "Tinner": 25500,                   # M.123 (Ltr)
+    "Cairan_Primer": 55250,            # M.191 (Kg)
+    "Cairan_Perontok_Karat": 130000,   # M.380 (Kg)
+    "Sabun": 18400,                    # M.368 (Kg)
+    "Minyak_Pelumas": 45600,           # M.114 (Ltr)
+    "Semen_Portland": 1400,            # M.53 (Kg)
+    "Semen_Warna": 13100,              # M.55 (Kg)
+    "Semen_Grout_NonShrink": 3900,     # M.51 (Kg)
+    "Mortar_Siap_Pakai": 1850,         # M.121 (Kg)
+    "Mortar_Perekat": 2543,            # M.120 (Kg)
+    "Polymer_Mortar": 21400,           # M.416 (Kg)
+    "Polimer_Latex": 80000,            # M.415 (Ltr)
+    "Additive": 35200,                 # M.58 (Ltr)
+    "Epoxy_Resin": 95000,              # M.80 (Kg)
+    "Epoxy_Sealant": 134800,           # M.81 (Kg)
+    "Epoxy_Resin_Grout": 3900,         # M.386 (Kg)
+    "Lem_Epoxy": 235000,               # M.108 (Kg)
+    "Lem_Kayu": 23000,                 # M.110 (Kg)
+    "Sealant": 39600,                  # M.650 / M.652 (Tube)
+    "Joint_Sealant": 27000,            # M.411 (Kg)
+    "Performed_Joint_Sealant": 29000,  # M.412 (m)
+    "Waterproofing_Acrylic": 90600,    # M.339 (Kg)
+    "Waterproofing_Membran": 52000,    # M.341 (m2)
+    "Waterproofing_Semen": 16000,      # M.342 (Kg)
+    "Papan_Gipsum": 87450,             # M.539 (Lbr)
+    "Hollow_Galvanis": 11100,          # M.133 / M.488 (m)
+    "List_Gypsum": 13100,              # M.222 (m)
+    "Paku_Sekrup": 150,                # M.100 (Buah)
+    "Kayu_Meranti": 6633300,           # M.503 / M.519 (m3)
+    "Kaca_Polos_5mm": 125600,          # M.623 (m2)
+    "Keramik_40x40": 9000,             # M.218 (Buah)
+    "Plint_Keramik_40": 13700,         # M.254 (Buah)
+    "Plint_Keramik_60": 16600,         # M.255 (Buah)
+    "Genteng_Beton": 7900,             # M.195 (Buah)
+    "Atap_Metal": 49300,               # M.162 (m2)
+    "Nok_Genteng_Beton": 9600,         # M.230 (Buah)
+    "Nok_Standar": 41000,              # M.238 (Buah)
+    "Seng_Pelat": 70200,               # M.300 (m)
+    "Baja_Ringan_C75": 16617,          # M.438 (m)
+    "Alat_Bantu": 50000,               # A.1 (set)
 }
 
 
 class AHSPKnowledgeBase:
-    """Katalog Standar Analisis Harga Satuan Pekerjaan (AHSP) Dinas PU Bina Marga & Cipta Karya Jateng 2023."""
+    """Katalog Standar Analisis Harga Satuan Pekerjaan (AHSP) - Perwal Semarang No. 55 Tahun 2025 (TA 2026)."""
 
     OBJEK_INSPEKSI_MAP = {
         "Arsitektur - Dinding dan Partisi": [
@@ -1303,10 +1372,11 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Dempul Dinding / Polymer Filler", "koef": 1.250, "satuan": "kg", "harga_satuan": 16500},
-                {"bahan": "Cat Dasar (Primer Sealer)", "koef": 0.140, "satuan": "liter", "harga_satuan": 62000},
-                {"bahan": "Cat Finishing Dinding", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
-                {"bahan": "Kertas Amplas & Kape", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+                {"bahan": "Dempul (M.144)", "koef": 0.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Dempul"]},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.140, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Penutup Interior (M.74)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Penutup_Interior"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.200, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
             ],
             keterangan="Retakan tipis menyerupai garis rambut pada permukaan dinding.",
             penyebab=[
@@ -1345,9 +1415,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Mortar Plester Dinding", "koef": 14.000, "satuan": "kg", "harga_satuan": 3200},
-                {"bahan": "Mortar Acian Dinding", "koef": 4.000, "satuan": "kg", "harga_satuan": 4500},
-                {"bahan": "Cat Dasar & Cat Finishing Dinding", "koef": 0.300, "satuan": "kg", "harga_satuan": 42000},
+                {"bahan": "Mortar Siap Pakai (M.121)", "koef": 14.000, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Siap_Pakai"]},
+                {"bahan": "Semen Portland Acian (M.53)", "koef": 3.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Portland"]},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.120, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Penutup Interior (M.74)", "koef": 0.260, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Penutup_Interior"]},
             ],
             keterangan="Pengelupasan, retak, terlepas, atau kerusakan pada lapisan permukaan dinding.",
             penyebab=[
@@ -1388,10 +1459,11 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Alkali-Resisting Primer Sealer", "koef": 0.140, "satuan": "liter", "harga_satuan": 62000},
-                {"bahan": "Plamir Tembok Acrylic", "koef": 0.150, "satuan": "kg", "harga_satuan": 22000},
-                {"bahan": "Cat Tembok Akrilik Bermutu", "koef": 0.300, "satuan": "kg", "harga_satuan": 42000},
-                {"bahan": "Kertas Amplas & Kape Scrap", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.140, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Dempul (M.144)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Dempul"]},
+                {"bahan": "Cat Penutup Interior (M.74)", "koef": 0.260, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Penutup_Interior"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.200, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
             ],
             keterangan="Terlepas atau mengelupasnya lapisan cat sehingga permukaan di bawahnya terlihat.",
             penyebab=[
@@ -1431,10 +1503,11 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cat Dasar Anti Lembab / Damp Sealer", "koef": 0.200, "satuan": "kg", "harga_satuan": 78000},
-                {"bahan": "Mortar Acian Tahan Lembab", "koef": 0.500, "satuan": "kg", "harga_satuan": 12000},
-                {"bahan": "Cat Dinding Breathable Acrylic", "koef": 0.300, "satuan": "kg", "harga_satuan": 48000},
-                {"bahan": "Kertas Amplas Halus Grid 180", "koef": 0.300, "satuan": "lbr", "harga_satuan": 6000},
+                {"bahan": "Cairan Primer (M.191)", "koef": 0.180, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cairan_Primer"]},
+                {"bahan": "Dempul (M.144)", "koef": 0.200, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Dempul"]},
+                {"bahan": "Cat Penutup Interior (M.74)", "koef": 0.260, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Penutup_Interior"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.200, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
             ],
             keterangan="Lapisan cat membentuk gelembung atau tonjolan pada dinding.",
             penyebab=[
@@ -1474,9 +1547,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih Antijamur", "koef": 0.250, "satuan": "liter", "harga_satuan": 52000},
-                {"bahan": "Cairan Pelapis Antijamur & Sealer", "koef": 0.150, "satuan": "liter", "harga_satuan": 65000},
-                {"bahan": "Cat Tembok Anti Jamur", "koef": 0.300, "satuan": "kg", "harga_satuan": 54000},
+                {"bahan": "Waterproofing Acrylic Base (M.339)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Acrylic"]},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.120, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Penutup Interior (M.74)", "koef": 0.260, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Penutup_Interior"]},
+                {"bahan": "Sabun Pembersih (M.368)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Sabun"]},
             ],
             keterangan="Bercak hitam, kehijauan, atau keabu-abuan pada permukaan dinding akibat pertumbuhan jamur.",
             penyebab=[
@@ -1516,9 +1590,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Keramik Dinding Pengganti", "koef": 1.050, "satuan": "m2", "harga_satuan": 115000},
-                {"bahan": "Perekat Keramik Dinding (Tile Adhesive)", "koef": 5.000, "satuan": "kg", "harga_satuan": 4800},
-                {"bahan": "Bahan Pengisi Nat Keramik", "koef": 0.550, "satuan": "kg", "harga_satuan": 18000},
+                {"bahan": "Keramik Uk. 40x40cm (M.218)", "koef": 6.630, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
+                {"bahan": "Mortar Perekat (M.120)", "koef": 5.000, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Perekat"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Keramik mengalami retak, pecah, atau terlepas dari permukaan dinding.",
             penyebab=[
@@ -1560,8 +1634,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Bahan Pengisi Nat Keramik (Tile Grout)", "koef": 0.500, "satuan": "kg", "harga_satuan": 24000},
-                {"bahan": "Spons Pembersih & Alat Pengisi Nat", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
+                {"bahan": "Air (M.1)", "koef": 1.000, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Air"]},
             ],
             keterangan="Material pengisi celah antar keramik mengalami kerusakan, terkikis atau terlepas.",
             penyebab=[
@@ -1605,9 +1680,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih Antijamur", "koef": 0.200, "satuan": "liter", "harga_satuan": 52000},
-                {"bahan": "Cat Dasar (Primer Sealer)", "koef": 0.150, "satuan": "liter", "harga_satuan": 68000},
-                {"bahan": "Cat Plafon Anti Jamur", "koef": 0.280, "satuan": "kg", "harga_satuan": 48000},
+                {"bahan": "Sabun Pembersih (M.368)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Sabun"]},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.140, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Plafond (M.75)", "koef": 0.280, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Plafond"]},
             ],
             keterangan="Ditandai bercak kecokelatan, noda air, atau pertumbuhan jamur pada permukaan plafon.",
             penyebab=[
@@ -1647,9 +1722,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Dempul / Gypsum Joint Compound", "koef": 0.650, "satuan": "kg", "harga_satuan": 16000},
-                {"bahan": "Perban Sambungan (Joint Tape)", "koef": 1.200, "satuan": "m'", "harga_satuan": 3500},
-                {"bahan": "Cat Dasar & Cat Plafon", "koef": 0.250, "satuan": "kg", "harga_satuan": 36000},
+                {"bahan": "Dempul / Compound (M.144)", "koef": 0.450, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Dempul"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.100, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Plafond (M.75)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Plafond"]},
             ],
             keterangan="Muncul garis retakan pada permukaan plafon.",
             penyebab=[
@@ -1689,9 +1765,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Papan Plafon Pengganti (Gypsum/GRC)", "koef": 0.364, "satuan": "lbr", "harga_satuan": 88000},
-                {"bahan": "Sekrup / Pengikat Plafon", "koef": 20.000, "satuan": "buah", "harga_satuan": 350},
-                {"bahan": "Compound & Cat Plafon", "koef": 0.500, "satuan": "kg", "harga_satuan": 32000},
+                {"bahan": "Papan Gipsum 120x240cm (M.539)", "koef": 0.364, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Papan_Gipsum"]},
+                {"bahan": "Paku Sekrup (M.100)", "koef": 20.000, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Paku_Sekrup"]},
+                {"bahan": "Dempul / Compound (M.144)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Dempul"]},
+                {"bahan": "Cat Plafond (M.75)", "koef": 0.260, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Plafond"]},
             ],
             keterangan="Terdapat lubang pada papan plafon akibat benturan, kerusakan material, atau kebocoran.",
             penyebab=[
@@ -1730,9 +1807,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cat Dasar (Primer Sealer)", "koef": 0.140, "satuan": "liter", "harga_satuan": 62000},
-                {"bahan": "Cat Plafon Finishing", "koef": 0.280, "satuan": "kg", "harga_satuan": 40000},
-                {"bahan": "Kertas Amplas & Kape", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.140, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Plafond (M.75)", "koef": 0.280, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Plafond"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.200, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
             ],
             keterangan="Lapisan cat terlepas atau mengelupas dan permukaan dasar plafon mulai terlihat.",
             penyebab=[
@@ -1769,9 +1847,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.007, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Rangka Pengganti (Hollow Galvanis)", "koef": 1.000, "satuan": "m'", "harga_satuan": 18500},
-                {"bahan": "Cat Pelindung Antikarat", "koef": 0.220, "satuan": "kg", "harga_satuan": 82000},
-                {"bahan": "Sikat Kawat, Sekrup & Compound", "koef": 0.300, "satuan": "kg", "harga_satuan": 32000},
+                {"bahan": "Hollow Galvanis 4x4 Plafond (M.133)", "koef": 1.200, "satuan": "m", "harga_satuan": BAHAN_SEMARANG_2026["Hollow_Galvanis"]},
+                {"bahan": "Cat Zyncromate Antikarat (M.77)", "koef": 0.220, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Zyncromate"]},
+                {"bahan": "Sikat Besi (A.260)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Sikat_Besi"]},
+                {"bahan": "Paku Sekrup (M.100)", "koef": 16.000, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Paku_Sekrup"]},
             ],
             keterangan="Terlihat korosi berwarna cokelat kemerahan pada rangka logam plafon.",
             penyebab=[
@@ -1812,9 +1891,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.003, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Lis Plafon Pengganti (Gypsum/PVC)", "koef": 1.050, "satuan": "m'", "harga_satuan": 18000},
-                {"bahan": "Compound / Perekat Lis Plafon", "koef": 0.350, "satuan": "kg", "harga_satuan": 16000},
-                {"bahan": "Cat Finishing Plafon", "koef": 0.150, "satuan": "kg", "harga_satuan": 36000},
+                {"bahan": "List Gypsum (M.222)", "koef": 1.050, "satuan": "m", "harga_satuan": BAHAN_SEMARANG_2026["List_Gypsum"]},
+                {"bahan": "Dempul / Perekat Lis (M.144)", "koef": 0.200, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Dempul"]},
+                {"bahan": "Cat Plafond (M.75)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Plafond"]},
             ],
             keterangan="Lis pada pertemuan plafon dan dinding terlepas, retak, atau patah.",
             penyebab=[
@@ -1855,9 +1934,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih Kaca & Permukaan", "koef": 0.150, "satuan": "liter", "harga_satuan": 38000},
-                {"bahan": "Pelumas Engsel / Silicone Spray", "koef": 0.050, "satuan": "kaleng", "harga_satuan": 65000},
-                {"bahan": "Kain Bersih / Microfiber", "koef": 0.250, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Sabun Pembersih (M.368)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Sabun"]},
+                {"bahan": "Minyak Pelumas (M.114)", "koef": 0.050, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Minyak_Pelumas"]},
+                {"bahan": "Air (M.1)", "koef": 2.000, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Air"]},
             ],
             keterangan="Debu, noda, dan kotoran menempel pada permukaan pintu, kaca, atau kusen.",
             penyebab=[
@@ -1895,10 +1974,11 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Kayu Pengganti Berkualitas (Kamper/Meranti)", "koef": 0.025, "satuan": "m3", "harga_satuan": 7500000},
-                {"bahan": "Bahan Pelindung Kayu / Anti Rayap", "koef": 0.250, "satuan": "liter", "harga_satuan": 75000},
-                {"bahan": "Wood Filler & Lem Kayu", "koef": 0.300, "satuan": "kg", "harga_satuan": 55000},
-                {"bahan": "Cat / Politur Pelapis Ulang Kusen", "koef": 0.350, "satuan": "kg", "harga_satuan": 72000},
+                {"bahan": "Kayu Kelas II Meranti (M.519)", "koef": 0.025, "satuan": "m3", "harga_satuan": BAHAN_SEMARANG_2026["Kayu_Meranti"]},
+                {"bahan": "Wood Filler (M.343)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Wood_Filler"]},
+                {"bahan": "Lem Kayu (M.110)", "koef": 0.200, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Lem_Kayu"]},
+                {"bahan": "Menie Kayu (M.113)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Menie_Kayu"]},
+                {"bahan": "Cat Finish Kayu (M.73)", "koef": 0.300, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Finish_Kayu"]},
             ],
             keterangan="Kayu kusen mengalami keropos, perubahan warna, atau kerusakan akibat kelembapan dan organisme perusak kayu.",
             penyebab=[
@@ -1936,9 +2016,11 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.006, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cat Dasar Antikarat", "koef": 0.220, "satuan": "kg", "harga_satuan": 82000},
-                {"bahan": "Cat Finishing Khusus Besi", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
-                {"bahan": "Sikat Kawat, Amplas & Thinner", "koef": 0.300, "satuan": "liter", "harga_satuan": 36000},
+                {"bahan": "Cat Zyncromate Antikarat (M.77)", "koef": 0.200, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Zyncromate"]},
+                {"bahan": "Cat Besi (M.68)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Besi"]},
+                {"bahan": "Tinner (M.123)", "koef": 0.200, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Tinner"]},
+                {"bahan": "Sikat Besi (A.260)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Sikat_Besi"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
             ],
             keterangan="Permukaan rangka besi mengalami korosi dan perubahan warna menjadi cokelat kemerahan.",
             penyebab=[
@@ -1976,9 +2058,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Kaca Pengganti Sesuai Ketebalan (5 mm)", "koef": 1.100, "satuan": "m2", "harga_satuan": 155000},
-                {"bahan": "Karet Perapat / Gasket Kaca", "koef": 4.000, "satuan": "m'", "harga_satuan": 8500},
-                {"bahan": "Sealant Kedap Air", "koef": 0.350, "satuan": "tube", "harga_satuan": 55000},
+                {"bahan": "Kaca Polos 5mm (M.623)", "koef": 1.100, "satuan": "m2", "harga_satuan": BAHAN_SEMARANG_2026["Kaca_Polos_5mm"]},
+                {"bahan": "Karet Kaca (A.259)", "koef": 0.250, "satuan": "Roll", "harga_satuan": BAHAN_SEMARANG_2026["Karet_Kaca"]},
+                {"bahan": "Silicone Sealant 300ml (M.652)", "koef": 0.350, "satuan": "Tube", "harga_satuan": BAHAN_SEMARANG_2026["Sealant"]},
             ],
             keterangan="Kaca mengalami retakan, pecah sebagian, atau kehilangan sebagian materialnya.",
             penyebab=[
@@ -2017,9 +2099,8 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.003, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Silicone Sealant Netral", "koef": 0.300, "satuan": "tube", "harga_satuan": 55000},
-                {"bahan": "Backer Rod / Gasket Pendukung", "koef": 1.050, "satuan": "m'", "harga_satuan": 8000},
-                {"bahan": "Masking Tape Kertas", "koef": 0.500, "satuan": "roll", "harga_satuan": 12000},
+                {"bahan": "Silicone Sealant 300ml (M.652)", "koef": 0.300, "satuan": "Tube", "harga_satuan": BAHAN_SEMARANG_2026["Sealant"]},
+                {"bahan": "Masking Tape (A.258)", "koef": 0.500, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Masking_Tape"]},
             ],
             keterangan="Retak, mengeras, mengelupas, atau terlepasnya bahan penyekat pada sambungan antara kaca dan kusen.",
             penyebab=[
@@ -2060,9 +2141,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cat Dasar Kusen (Kayu/Logam)", "koef": 0.180, "satuan": "kg", "harga_satuan": 75000},
-                {"bahan": "Cat Finishing Kusen", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
-                {"bahan": "Amplas & Kape", "koef": 0.250, "satuan": "lbr", "harga_satuan": 6000},
+                {"bahan": "Cat Dasar (M.70)", "koef": 0.160, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Dasar"]},
+                {"bahan": "Cat Kayu (M.72)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Kayu"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Kuas (M.41)", "koef": 0.100, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Kuas"]},
             ],
             keterangan="Terlepas atau mengelupasnya lapisan cat pada permukaan kusen.",
             penyebab=[
@@ -2099,8 +2181,8 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.003, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Karet Perapat Jendela Pengganti (EPDM)", "koef": 1.050, "satuan": "m'", "harga_satuan": 9500},
-                {"bahan": "Cairan Pembersih Alur Rangka", "koef": 0.050, "satuan": "liter", "harga_satuan": 38000},
+                {"bahan": "Karet Kaca (A.259)", "koef": 0.120, "satuan": "Roll", "harga_satuan": BAHAN_SEMARANG_2026["Karet_Kaca"]},
+                {"bahan": "Sabun Pembersih (M.368)", "koef": 0.050, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Sabun"]},
             ],
             keterangan="Karet perapat mengalami getas, sobek, mengeras, atau terlepas dari tempatnya.",
             penyebab=[
@@ -2141,9 +2223,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Keramik Pengganti Sesuai Ukuran", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Perekat Keramik (Tile Adhesive)", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
-                {"bahan": "Nat Keramik Pengisi Celah", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
+                {"bahan": "Keramik Uk. 40x40cm (M.218)", "koef": 6.630, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
+                {"bahan": "Mortar Perekat (M.120)", "koef": 5.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Perekat"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Keramik terbelah atau kehilangan sebagian bentuk fisiknya.",
             penyebab=[
@@ -2185,9 +2267,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.009, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Keramik Pengganti Sesuai Ukuran", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Perekat Keramik (Tile Adhesive)", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
-                {"bahan": "Nat Keramik Pengisi Celah", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
+                {"bahan": "Keramik Uk. 40x40cm (M.218)", "koef": 6.630, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
+                {"bahan": "Mortar Perekat (M.120)", "koef": 5.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Perekat"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Terdapat garis retakan pada permukaan keramik.",
             penyebab=[
@@ -2228,8 +2310,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih Lantai & Penghilang Jamur", "koef": 0.250, "satuan": "liter", "harga_satuan": 48000},
-                {"bahan": "Sikat Lantai & Kain Pel / Pengering", "koef": 0.200, "satuan": "buah", "harga_satuan": 25000},
+                {"bahan": "Sabun Pembersih (M.368)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Sabun"]},
+                {"bahan": "Air (M.1)", "koef": 3.000, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Air"]},
+                {"bahan": "Alat Bantu Pembersih (A.1)", "koef": 0.050, "satuan": "set", "harga_satuan": BAHAN_SEMARANG_2026["Alat_Bantu"]},
             ],
             keterangan="Permukaan lantai mengalami penumpukan debu, noda, kotoran, atau pertumbuhan jamur yang menyebabkan perubahan warna dan penurunan kebersihan permukaan lantai.",
             penyebab=[
@@ -2269,9 +2352,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.012, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Keramik Pengganti Sesuai Ukuran", "koef": 1.050, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Perekat Keramik Fleksibel", "koef": 6.000, "satuan": "kg", "harga_satuan": 7500},
-                {"bahan": "Nat Keramik Fleksibel", "koef": 0.700, "satuan": "kg", "harga_satuan": 22000},
+                {"bahan": "Keramik Uk. 40x40cm (M.218)", "koef": 6.630, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
+                {"bahan": "Polymer Mortar Perekat (M.416)", "koef": 3.000, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Polymer_Mortar"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.700, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Keramik terangkat dan membentuk tonjolan akibat tekanan atau pemuaian.",
             penyebab=[
@@ -2312,9 +2395,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.007, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Bahan Penambal Khusus Keramik / Resin Filler", "koef": 0.650, "satuan": "kg", "harga_satuan": 115000},
-                {"bahan": "Keramik Pengganti (Jika Kerusakan Berat)", "koef": 0.350, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Perekat & Nat Keramik", "koef": 2.000, "satuan": "kg", "harga_satuan": 7500},
+                {"bahan": "Epoxy Resin (M.80)", "koef": 0.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Epoxy_Resin"]},
+                {"bahan": "Keramik Uk. 40x40cm Cadangan (M.218)", "koef": 2.000, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.400, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Sebagian kecil permukaan atau sudut keramik terkelupas.",
             penyebab=[
@@ -2356,8 +2439,8 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Bahan Pengisi Nat Keramik (Tile Grout)", "koef": 0.500, "satuan": "kg", "harga_satuan": 24000},
-                {"bahan": "Spons Lembap & Alat Pengisi Nat", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
             ],
             keterangan="Bahan pengisi celah antarkeramik terkikis, retak, atau terlepas.",
             penyebab=[
@@ -2398,9 +2481,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.009, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Perekat Keramik Berkualitas", "koef": 5.500, "satuan": "kg", "harga_satuan": 4800},
-                {"bahan": "Nat Keramik Pengisi Celah", "koef": 0.600, "satuan": "kg", "harga_satuan": 18000},
-                {"bahan": "Keramik Pengganti (Cadangan Jika Rusak)", "koef": 0.300, "satuan": "m2", "harga_satuan": 125000},
+                {"bahan": "Mortar Perekat (M.120)", "koef": 5.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Perekat"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
+                {"bahan": "Keramik Uk. 40x40cm Cadangan (M.218)", "koef": 2.000, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
             ],
             keterangan="Keramik terlepas dari lapisan perekat atau dasar lantai.",
             penyebab=[
@@ -2441,9 +2524,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Waterproofing Pelapis Kedap Air", "koef": 1.500, "satuan": "kg", "harga_satuan": 65000},
-                {"bahan": "Perekat & Finishing Lantai Pengganti", "koef": 0.500, "satuan": "m2", "harga_satuan": 125000},
-                {"bahan": "Nat Keramik Tahan Air", "koef": 0.500, "satuan": "kg", "harga_satuan": 24000},
+                {"bahan": "Waterproofing Semen Base (M.342)", "koef": 2.000, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Semen"]},
+                {"bahan": "Waterproofing Acrylic Base (M.339)", "koef": 0.600, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Acrylic"]},
+                {"bahan": "Keramik Uk. 40x40cm Pengganti (M.218)", "koef": 3.300, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Keramik_40x40"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Permukaan lantai terlihat basah, lembap, atau mengalami perubahan warna akibat rembesan air.",
             penyebab=[
@@ -2483,8 +2567,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.004, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Plint Keramik Pengganti (10x60 cm)", "koef": 1.050, "satuan": "m'", "harga_satuan": 38000},
-                {"bahan": "Perekat Keramik & Nat", "koef": 1.200, "satuan": "kg", "harga_satuan": 6500},
+                {"bahan": "Plint Keramik Uk. 60cm (M.255)", "koef": 1.750, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Plint_Keramik_60"]},
+                {"bahan": "Mortar Perekat (M.120)", "koef": 1.200, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Perekat"]},
+                {"bahan": "Semen Warna / Nat (M.55)", "koef": 0.150, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Warna"]},
             ],
             keterangan="Keramik penutup pertemuan lantai dan dinding mengalami kerusakan atau terlepas.",
             penyebab=[
@@ -2525,8 +2610,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Bahan Pelapis Finishing Lantai (Epoxy/Coating)", "koef": 0.450, "satuan": "kg", "harga_satuan": 98000},
-                {"bahan": "Kertas Amplas & Kape", "koef": 0.300, "satuan": "lbr", "harga_satuan": 8000},
+                {"bahan": "Cat Epoxy (M.71)", "koef": 0.450, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Epoxy"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
+                {"bahan": "Scrap Dinding (A.257)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Scrap_Dinding"]},
             ],
             keterangan="Lapisan pelindung atau finishing lantai terangkat dan terlepas dari permukaan dasarnya.",
             penyebab=[
@@ -2569,9 +2655,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Waterproofing / Pelapis Sambungan Atap", "koef": 1.250, "satuan": "kg", "harga_satuan": 65000},
-                {"bahan": "Penutup Atap / Flashing Pengganti", "koef": 0.400, "satuan": "m2", "harga_satuan": 72000},
-                {"bahan": "Sekrup & Sealant Sambungan", "koef": 6.000, "satuan": "buah", "harga_satuan": 1200},
+                {"bahan": "Waterproofing Acrylic Base (M.339)", "koef": 1.000, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Acrylic"]},
+                {"bahan": "Atap Metal Menerus Tebal 0.4mm (M.162)", "koef": 0.400, "satuan": "m2", "harga_satuan": BAHAN_SEMARANG_2026["Atap_Metal"]},
+                {"bahan": "Silicone Sealant 300ml (M.652)", "koef": 0.250, "satuan": "Tube", "harga_satuan": BAHAN_SEMARANG_2026["Sealant"]},
             ],
             keterangan="Kondisi penutup atap atau sambungannya tidak mampu menahan air hujan sehingga air masuk ke bagian dalam bangunan.",
             penyebab=[
@@ -2610,8 +2696,8 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Genteng Pengganti (Jenis & Bentuk Sesuai)", "koef": 1.100, "satuan": "m2", "harga_satuan": 115000},
-                {"bahan": "Pengait & Adukan Sambungan", "koef": 1.500, "satuan": "kg", "harga_satuan": 12000},
+                {"bahan": "Genteng Beton (M.195)", "koef": 11.000, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Genteng_Beton"]},
+                {"bahan": "Semen Portland (M.53)", "koef": 1.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Semen_Portland"]},
             ],
             keterangan="Genteng mengalami retakan atau pecah akibat benturan maupun penurunan kondisi material.",
             penyebab=[
@@ -2649,9 +2735,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.007, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cat Dasar Antikarat", "koef": 0.250, "satuan": "kg", "harga_satuan": 92000},
-                {"bahan": "Cat Khusus Atap Metal", "koef": 0.280, "satuan": "kg", "harga_satuan": 78000},
-                {"bahan": "Sikat Kawat & Amplas", "koef": 0.250, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Cat Zyncromate Antikarat (M.77)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Zyncromate"]},
+                {"bahan": "Cat Galvanis (M.69)", "koef": 0.280, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Galvanis"]},
+                {"bahan": "Sikat Besi (A.260)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Sikat_Besi"]},
+                {"bahan": "Ampelas (M.20)", "koef": 0.500, "satuan": "Lbr", "harga_satuan": BAHAN_SEMARANG_2026["Ampelas"]},
             ],
             keterangan="Permukaan penutup atap berbahan logam mengalami korosi dan perubahan warna menjadi cokelat kemerahan.",
             penyebab=[
@@ -2689,8 +2776,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Cairan Pembersih / Antijamur Atap", "koef": 0.250, "satuan": "liter", "harga_satuan": 55000},
-                {"bahan": "Sikat Halus & Air Bersih", "koef": 0.200, "satuan": "buah", "harga_satuan": 15000},
+                {"bahan": "Sabun Pembersih (M.368)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Sabun"]},
+                {"bahan": "Air (M.1)", "koef": 5.000, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Air"]},
+                {"bahan": "Kuas / Sikat (M.41)", "koef": 0.200, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Kuas"]},
             ],
             keterangan="Permukaan penutup atap ditumbuhi lumut atau jamur akibat kondisi lembap.",
             penyebab=[
@@ -2728,9 +2816,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.006, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Nok / Bubungan Pengganti", "koef": 1.050, "satuan": "m'", "harga_satuan": 65000},
-                {"bahan": "Mortar Adukan Perekat Nok", "koef": 4.500, "satuan": "kg", "harga_satuan": 3500},
-                {"bahan": "Pelapis Kedap Air Sambungan Nok", "koef": 0.250, "satuan": "kg", "harga_satuan": 65000},
+                {"bahan": "Nok Genteng Beton (M.230)", "koef": 3.500, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Nok_Genteng_Beton"]},
+                {"bahan": "Mortar Siap Pakai (M.121)", "koef": 4.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Mortar_Siap_Pakai"]},
+                {"bahan": "Waterproofing Acrylic Base (M.339)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Acrylic"]},
             ],
             keterangan="Bagian penutup pertemuan dua bidang atap mengalami keretakan, pecah, atau terlepas.",
             penyebab=[
@@ -2769,8 +2857,8 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.005, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Talang Pengganti / Bahan Penambal Talang", "koef": 0.600, "satuan": "m'", "harga_satuan": 75000},
-                {"bahan": "Sealant / Pelapis Kedap Air Talang", "koef": 0.350, "satuan": "tube", "harga_satuan": 55000},
+                {"bahan": "Seng Pelat Talang (M.300)", "koef": 0.600, "satuan": "m", "harga_satuan": BAHAN_SEMARANG_2026["Seng_Pelat"]},
+                {"bahan": "Silicone Sealant 300ml (M.652)", "koef": 0.350, "satuan": "Tube", "harga_satuan": BAHAN_SEMARANG_2026["Sealant"]},
             ],
             keterangan="Talang air mengalami kebocoran, keretakan, atau kerusakan pada bagian sambungannya.",
             penyebab=[
@@ -2808,9 +2896,10 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.010, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Batang Rangka Pengganti (Baja Ringan/Besi)", "koef": 1.250, "satuan": "m'", "harga_satuan": 45000},
-                {"bahan": "Cat Dasar Antikarat (Primer)", "koef": 0.250, "satuan": "kg", "harga_satuan": 88000},
-                {"bahan": "Cat Pelindung Khusus Logam", "koef": 0.250, "satuan": "kg", "harga_satuan": 78000},
+                {"bahan": "Baja Ringan 75.100 Tebal 0,75mm (M.438)", "koef": 1.500, "satuan": "m", "harga_satuan": BAHAN_SEMARANG_2026["Baja_Ringan_C75"]},
+                {"bahan": "Menie Besi / Cat Dasar Antikarat (M.112)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Menie_Besi"]},
+                {"bahan": "Cat Besi (M.68)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Besi"]},
+                {"bahan": "Sikat Besi (A.260)", "koef": 0.250, "satuan": "Buah", "harga_satuan": BAHAN_SEMARANG_2026["Sikat_Besi"]},
             ],
             keterangan="Terlihat perubahan warna permukaan logam menjadi cokelat kemerahan. Terdapat lapisan karat atau kerak pada permukaan rangka.",
             penyebab=[
@@ -2853,9 +2942,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.012, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Low Viscosity Epoxy Resin", "koef": 0.850, "satuan": "kg", "harga_satuan": 165000},
-                {"bahan": "Epoxy Surface Sealant Paste", "koef": 0.500, "satuan": "kg", "harga_satuan": 95000},
-                {"bahan": "Injection Port / Nipple", "koef": 5.000, "satuan": "buah", "harga_satuan": 5000},
+                {"bahan": "Epoxy Resin (M.80)", "koef": 0.850, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Epoxy_Resin"]},
+                {"bahan": "Epoxy Sealant (M.81)", "koef": 0.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Epoxy_Sealant"]},
+                {"bahan": "Alat Bantu Injeksi (A.1)", "koef": 0.200, "satuan": "set", "harga_satuan": BAHAN_SEMARANG_2026["Alat_Bantu"]},
             ],
             langkah_kerja=[
                 "Pemetaan celah retak dan pengukuran lebar celah menggunakan crack width gauge microscope.",
@@ -2885,9 +2974,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.015, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Structural Repair Mortar Non-Shrink", "koef": 18.000, "satuan": "kg", "harga_satuan": 8500},
-                {"bahan": "Zinc-Rich Anti-Corrosion Primer", "koef": 0.350, "satuan": "kg", "harga_satuan": 110000},
-                {"bahan": "Semen Bonding Agent", "koef": 0.500, "satuan": "liter", "harga_satuan": 55000},
+                {"bahan": "Polymer Mortar (M.416)", "koef": 10.000, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Polymer_Mortar"]},
+                {"bahan": "Cat Zyncromate Antikarat (M.77)", "koef": 0.350, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cat_Zyncromate"]},
+                {"bahan": "Polimer Latex Bonding Agent (M.415)", "koef": 0.500, "satuan": "Ltr", "harga_satuan": BAHAN_SEMARANG_2026["Polimer_Latex"]},
             ],
             langkah_kerja=[
                 "Pembongkaran (chipping) beton keropos dan berongga hingga mencapai batas beton padat (sound concrete).",
@@ -2917,9 +3006,9 @@ class AHSPKnowledgeBase:
                 {"tenaga": "Mandor", "koef": 0.008, "satuan": "OH", "harga_satuan": UPAH_JATENG["Mandor"]},
             ],
             bahan=[
-                {"bahan": "Liquid Polyurethane Waterproofing", "koef": 1.600, "satuan": "kg", "harga_satuan": 75000},
-                {"bahan": "Primer Bitumen / Epoxy Substrate", "koef": 0.250, "satuan": "kg", "harga_satuan": 65000},
-                {"bahan": "Polyester Mesh Reinforcement", "koef": 1.100, "satuan": "m2", "harga_satuan": 18000},
+                {"bahan": "Waterproofing Acrylic Base (M.339)", "koef": 1.500, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Acrylic"]},
+                {"bahan": "Cairan Primer (M.191)", "koef": 0.250, "satuan": "Kg", "harga_satuan": BAHAN_SEMARANG_2026["Cairan_Primer"]},
+                {"bahan": "Waterproofing Membran Bakar (M.341)", "koef": 1.050, "satuan": "m2", "harga_satuan": BAHAN_SEMARANG_2026["Waterproofing_Membran"]},
             ],
             langkah_kerja=[
                 "Pembersihan lumut, efloresensi garam, debu, dan residu kotoran pada permukaan dak beton.",
@@ -3108,7 +3197,7 @@ class AIAgentClient:
             "luas_total": float(luas_total),
             "elemen_gedung": elemen_gedung,
             "jenis_kerusakan_pilihan": jenis_kerusakan_pilihan,
-            "acuan_standar": "AHSP Dinas PU Bina Marga & Cipta Karya Jawa Tengah 2023",
+            "acuan_standar": "Perwal Semarang No. 55 Tahun 2025 (TA 2026)",
             "timestamp": current_time
         }
 
@@ -3567,7 +3656,7 @@ class AIAgentClient:
             "penyebab": ahsp_item.get("penyebab", []),
             "langkah_kerja": ahsp_item.get("langkah_kerja", []),
             "rekomendasi": ahsp_item["rekomendasi"],
-            "acuan_regulasi": "AHSP Dinas Bina Marga & Cipta Karya Provinsi Jawa Tengah 2023",
+            "acuan_regulasi": "Perwal Semarang No. 55 Tahun 2025 (TA 2026)",
             "detected_boxes": detected_boxes or [],
             "total_detected_defects": len(detected_boxes) if detected_boxes else 0,
         }
@@ -4215,7 +4304,7 @@ class PDFReportGenerator:
                 Paragraph("<b>Koordinat Lokasi:</b>", body_small_left), Paragraph(koordinat_lokasi, body_small_left)
             ],
             [
-                Paragraph("<b>Acuan Regulasi:</b>", body_small_left), Paragraph("AHSP Dinas PU Jateng 2023 & Permen PUPR 24/2008", body_small_left),
+                Paragraph("<b>Acuan Regulasi:</b>", body_small_left), Paragraph("Perwal Semarang No. 55 Tahun 2025 (TA 2026)", body_small_left),
                 "", ""
             ]
         ]
@@ -4665,7 +4754,7 @@ st.sidebar.markdown("""
     <div class="live-badge" style="margin-top: 6px; padding: 2px 10px; font-size: 0.72rem;">
         <span class="live-dot"></span> SISTEM ONLINE
     </div>
-    <p style="font-size: 0.8rem; color: #1e293b; font-weight: 600; margin: 4px 0 0 0; line-height: 1.4;">Pemeliharaan Bangunan Gedung<br><b style="color: #0f172a;">AHSP Jawa Tengah 2023</b></p>
+    <p style="font-size: 0.8rem; color: #1e293b; font-weight: 600; margin: 4px 0 0 0; line-height: 1.4;">Pemeliharaan Bangunan Gedung<br><b style="color: #0f172a;">Perwal Semarang No. 55 Tahun 2025 (TA 2026)</b></p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -4713,7 +4802,7 @@ st.sidebar.markdown("""
     </div>
     <b style="color:#0f172a;">Database:</b> SQLite3 (<code>pemeliharaan_gedung.db</code>)<br>
     <b style="color:#0f172a;">Engine:</b> Deep Learning YOLOv8<br>
-    <b style="color:#0f172a;">Standar Acuan:</b> Pergub Jateng AHSP 2023
+    <b style="color:#0f172a;">Standar Acuan:</b> Perwal Semarang No. 55/2025 (TA 2026)
 </div>
 """, unsafe_allow_html=True)
 
@@ -5212,7 +5301,7 @@ if menu == "📊 Dashboard Utama & Input Data":
                         st.rerun()
 
         # Rincian Tabel Kalkulasi RAB
-        st.markdown("#### 📑 Rincian Anggaran Biaya (RAB) Standar AHSP Jawa Tengah 2023")
+        st.markdown("#### 📑 Rincian Anggaran Biaya (RAB) Standar Perwal Semarang No. 55 Tahun 2025 (TA 2026)")
         rab_data = {
             "Komponen Analisis": [
                 "Elemen Bangunan",
@@ -5221,7 +5310,7 @@ if menu == "📊 Dashboard Utama & Input Data":
                 "Uraian Pekerjaan Pemeliharaan",
                 "Volume Kerusakan",
                 "Satuan Pengukuran",
-                "Harga Satuan AHSP Jateng 2023",
+                "Harga Satuan Perwal Semarang No. 55/2025 (TA 2026)",
                 "Total Estimasi Anggaran (RAB)"
             ],
             "Nilai Parameter": [
@@ -5466,7 +5555,7 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
             card_color = "#ea580c"
             rekomendasi_manajerial = (
                 "Sebagian elemen bangunan mengalami penurunan performa fungsional yang signifikan (50 ≤ µ̄ku < 70). "
-                "Diperlukan tindakan perbaikan kuratif terencana dengan prioritas penganggaran pemeliharaan sesuai standar AHSP Jateng 2023."
+                "Diperlukan tindakan perbaikan kuratif terencana dengan prioritas penganggaran pemeliharaan sesuai standar Perwal Semarang No. 55 Tahun 2025 (TA 2026)."
             )
         else:
             status_gedung_label = "KONDISI KRITIS (PEMELIHARAAN REHABILITATIF)"
