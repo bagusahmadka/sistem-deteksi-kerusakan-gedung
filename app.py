@@ -19,7 +19,7 @@ from typing import Dict, Any, List, Optional, Tuple
 import streamlit as st
 import pandas as pd
 import altair as alt
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 # Library ReportLab untuk cetak dokumen laporan resmi PDF
 from reportlab.lib.pagesizes import A4
@@ -3602,15 +3602,52 @@ class AHSPKnowledgeBase:
 # ==================================================================================================
 @st.cache_resource(show_spinner=False)
 def _load_yolo_model(model_path: str):
-    """Memuat dan men-cache model bobot YOLOv8 (best.pt) agar inferensi cepat & konsisten."""
+    """Singleton Pattern: memuat dan men-cache model bobot YOLOv8 (best.pt) sekali di awal agar hemat RAM & cepat."""
     from ultralytics import YOLO
     return YOLO(model_path)
+
+
+def preprocess_image_for_yolo(image_bytes: bytes, max_side: int = 1280) -> Tuple[Image.Image, bytes]:
+    """
+    Auto-orientasi EXIF (ImageOps.exif_transpose) dan resize sisi terpanjang maksimal 1280 px
+    sebelum inferensi YOLO agar ringan namun retakan halus tetap terlihat jelas.
+    """
+    img = Image.open(io.BytesIO(image_bytes))
+    img = ImageOps.exif_transpose(img).convert("RGB")
+    if max(img.width, img.height) > max_side:
+        img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=92)
+    return img, buf.getvalue()
 
 
 class AIAgentClient:
     """Kelas integrasi untuk inferensi model YOLOv8 dan modul penilaian AHSP Jawa Tengah."""
 
     DEFAULT_ENDPOINT = "http://localhost:8000/api/analyze-damage"
+    # Threshold confidence per kelas sesuai karakteristik evaluasi model YOLOv8:
+    # - Crack & Peeling Paint: >= 0.45 (akurat & minim false alarm)
+    # - Mold & Dampness: >= 0.55 (mencegah bayangan lampu/gradasi cat terdeteksi palsu)
+    CLASS_CONF_THRESHOLDS = {
+        "crack": 0.45,
+        "peeling paint": 0.45,
+        "mold & dampness": 0.55,
+        "mold": 0.55,
+        "dampness": 0.55,
+    }
+    DEFAULT_CONF_THRESHOLD = 0.45
+
+    @classmethod
+    def get_class_threshold(cls, class_name: str) -> float:
+        """Mengembalikan ambang batas confidence (0.0-1.0) spesifik per kelas."""
+        c_low = str(class_name).strip().lower()
+        if c_low in cls.CLASS_CONF_THRESHOLDS:
+            return cls.CLASS_CONF_THRESHOLDS[c_low]
+        if "mold" in c_low or "damp" in c_low or "jamur" in c_low or "lembap" in c_low:
+            return 0.55
+        if "peeling" in c_low or "paint" in c_low or "crack" in c_low:
+            return 0.45
+        return cls.DEFAULT_CONF_THRESHOLD
 
     @classmethod
     def call_agent(
@@ -3922,8 +3959,24 @@ class AIAgentClient:
         c_lower = str(class_name).lower()
         el_lower = elemen_gedung.lower()
 
-        # Mode Otomatis Penuh (identik dengan perilaku model YOLOv8 awal) atau deteksi beton eksplisit (Exposed Rebar / Spalling)
+        # Mode Otomatis Penuh: pemetaan 3 kelas model YOLOv8 Arsitektur (Crack, Peeling Paint, Mold & Dampness)
         if "otomatis" in el_lower:
+            if "peeling" in c_lower or "paint" in c_lower:
+                item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", "Pengelupasan cat")
+                return {
+                    "kode_ahsp": item["kode"],
+                    "elemen_terkait": item["elemen_terkait"],
+                    "jenis_kerusakan": item["jenis_kerusakan"],
+                    "tingkat_keparahan": item["tingkat_keparahan"],
+                }
+            if "mold" in c_lower or "damp" in c_lower or "efflorescence" in c_lower:
+                item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", "Dinding lembap dan berjamur")
+                return {
+                    "kode_ahsp": item["kode"],
+                    "elemen_terkait": item["elemen_terkait"],
+                    "jenis_kerusakan": item["jenis_kerusakan"],
+                    "tingkat_keparahan": item["tingkat_keparahan"],
+                }
             if "rebar" in c_lower:
                 base = dict(AHSPKnowledgeBase.CATALOG["A.4.1.1.20.JT"])
                 return {
@@ -3939,14 +3992,6 @@ class AIAgentClient:
                     "elemen_terkait": "Kolom Struktur Beton",
                     "jenis_kerusakan": "Spalling / Keropos Beton & Selimut Terkelupas",
                     "tingkat_keparahan": "Berat",
-                }
-            if "efflorescence" in c_lower:
-                item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", "Pengelupasan cat")
-                return {
-                    "kode_ahsp": item["kode"],
-                    "elemen_terkait": item["elemen_terkait"],
-                    "jenis_kerusakan": "Cat Dinding Mengelupas, Mengapur & Berjamur (Efflorescence)",
-                    "tingkat_keparahan": item["tingkat_keparahan"],
                 }
             item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", "Retak rambut pada dinding")
             return {
@@ -3964,7 +4009,14 @@ class AIAgentClient:
                     "jenis_kerusakan": "Besi Tulangan Terbuka & Keropos Beton (Exposed Rebar)",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Keramik lantai pecah" if "spalling" in c_lower else ("Lantai kotor atau berjamur" if "efflorescence" in c_lower else "Keramik lantai retak")
+            if "mold" in c_lower or "damp" in c_lower or "efflorescence" in c_lower:
+                sub = "Lantai mengalami rembesan atau lembap"
+            elif "peeling" in c_lower or "paint" in c_lower:
+                sub = "Lapisan finishing lantai terkelupas"
+            elif "spalling" in c_lower:
+                sub = "Keramik lantai pecah"
+            else:
+                sub = "Keramik lantai retak"
             item = AHSPKnowledgeBase.find_by_element_and_defect("Lantai", sub)
         elif "plafon" in el_lower:
             if "rebar" in c_lower:
@@ -3974,7 +4026,14 @@ class AIAgentClient:
                     "jenis_kerusakan": "Besi Tulangan Terbuka & Keropos Beton (Exposed Rebar)",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Plafon berlubang" if "spalling" in c_lower else ("Plafon kotor dan berjamur" if "efflorescence" in c_lower else "Plafon retak")
+            if "mold" in c_lower or "damp" in c_lower or "efflorescence" in c_lower:
+                sub = "Plafon kotor dan berjamur"
+            elif "peeling" in c_lower or "paint" in c_lower:
+                sub = "Cat plafon mengelupas"
+            elif "spalling" in c_lower:
+                sub = "Plafon berlubang"
+            else:
+                sub = "Plafon retak"
             item = AHSPKnowledgeBase.find_by_element_and_defect("Plafon", sub)
         elif "pintu" in el_lower or "jendela" in el_lower:
             if "rebar" in c_lower:
@@ -3984,7 +4043,16 @@ class AIAgentClient:
                     "jenis_kerusakan": "Besi Tulangan Terbuka & Keropos Beton (Exposed Rebar)",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Kaca jendela retak atau pecah" if "crack" in c_lower else ("Kusen kayu mengalami pelapukan" if "spalling" in c_lower else "Kusen atau rangka besi berkarat")
+            if "peeling" in c_lower or "paint" in c_lower:
+                sub = "Cat kusen mengelupas"
+            elif "mold" in c_lower or "damp" in c_lower:
+                sub = "Kusen kayu mengalami pelapukan"
+            elif "crack" in c_lower:
+                sub = "Kaca jendela retak atau pecah"
+            elif "spalling" in c_lower:
+                sub = "Kusen kayu mengalami pelapukan"
+            else:
+                sub = "Kusen atau rangka besi berkarat"
             item = AHSPKnowledgeBase.find_by_element_and_defect("Pintu dan Jendela", sub)
         elif "atap" in el_lower and "dak" not in el_lower:
             if "rebar" in c_lower:
@@ -4001,7 +4069,14 @@ class AIAgentClient:
                     "jenis_kerusakan": "Spalling / Keropos Beton & Selimut Terkelupas",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Genteng pecah atau retak" if "crack" in c_lower else ("Atap kotor dan berjamur" if "efflorescence" in c_lower else "Penutup atap berkarat")
+            if "mold" in c_lower or "damp" in c_lower or "efflorescence" in c_lower:
+                sub = "Atap kotor dan berjamur"
+            elif "peeling" in c_lower or "paint" in c_lower:
+                sub = "Penutup atap berkarat"
+            elif "crack" in c_lower:
+                sub = "Genteng pecah atau retak"
+            else:
+                sub = "Penutup atap berkarat"
             item = AHSPKnowledgeBase.find_by_element_and_defect("Atap", sub)
         elif "dinding" in el_lower or "partisi" in el_lower:
             if "rebar" in c_lower:
@@ -4018,7 +4093,12 @@ class AIAgentClient:
                     "jenis_kerusakan": "Spalling / Keropos Beton & Selimut Terkelupas",
                     "tingkat_keparahan": "Berat",
                 }
-            sub = "Dinding lembap dan berjamur" if "efflorescence" in c_lower else "Retak rambut pada dinding"
+            if "peeling" in c_lower or "paint" in c_lower:
+                sub = "Pengelupasan cat"
+            elif "mold" in c_lower or "damp" in c_lower or "efflorescence" in c_lower:
+                sub = "Dinding lembap dan berjamur"
+            else:
+                sub = "Retak rambut pada dinding"
             item = AHSPKnowledgeBase.find_by_element_and_defect("Dinding dan Partisi", sub)
         elif "balok" in el_lower or "kolom" in el_lower:
             el_label = "Balok Beton Bertulang" if "balok" in el_lower else "Kolom Struktur Beton"
@@ -4123,23 +4203,43 @@ class AIAgentClient:
 
         try:
             model = _load_yolo_model(model_path)
-            img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-            results = model(img, conf=0.15, verbose=False)
+            img, processed_bytes = preprocess_image_for_yolo(image_bytes, max_side=1280)
+            use_half = False
+            try:
+                import torch
+                use_half = bool(torch.cuda.is_available())
+            except Exception:
+                use_half = False
+
+            # Inferensi dengan imgsz=640, half=True (jika GPU tersedia), dan threshold minimum 0.45
+            results = model.predict(
+                img,
+                imgsz=640,
+                conf=cls.DEFAULT_CONF_THRESHOLD,
+                half=use_half,
+                verbose=False
+            )
             if not results or len(results) == 0:
                 return None
 
             first_res = results[0]
             boxes_data = []
             model_names = first_res.names if hasattr(first_res, "names") else {
-                0: "Crack", 1: "Efflorescence", 2: "Exposed Rebar", 3: "Spalling"
+                0: "Crack", 1: "Peeling Paint", 2: "Mold & Dampness"
             }
 
             if hasattr(first_res, "boxes") and len(first_res.boxes) > 0:
                 for b in first_res.boxes:
-                    coords = [int(v) for v in b.xyxy[0].tolist()]
-                    conf = float(b.conf[0].item()) * 100.0
+                    conf_raw = float(b.conf[0].item())
                     cls_id = int(b.cls[0].item())
                     cls_name = model_names.get(cls_id, "Crack")
+                    # Terapkan threshold confidence spesifik per kelas (Crack/Peeling >= 0.45, Mold & Dampness >= 0.55)
+                    min_cls_conf = cls.get_class_threshold(cls_name)
+                    if conf_raw < min_cls_conf:
+                        continue
+
+                    coords = [int(v) for v in b.xyxy[0].tolist()]
+                    conf = conf_raw * 100.0
                     ahsp_map = cls._map_yolo_defect_to_ahsp(cls_name, elemen_gedung, jenis_kerusakan_pilihan)
                     sev_eval = compute_condition_assessment({
                         "elemen_gedung": ahsp_map["elemen_terkait"],
@@ -4159,34 +4259,14 @@ class AIAgentClient:
                         "kode_ahsp": ahsp_map["kode_ahsp"]
                     })
 
-            vis_feats = cls._analyze_visual_features(image_bytes) or {}
-            el_lower = elemen_gedung.lower()
-            is_auto_or_wall = ("otomatis" in el_lower or "dinding" in el_lower or "partisi" in el_lower)
-            is_manual_override = bool(jenis_kerusakan_pilihan and "otomatis" not in jenis_kerusakan_pilihan.lower())
-
-            # Jika YOLOv8 hanya menghasilkan sinyal lemah (< 32%) non-rebar pada citra cat terkelupas,
-            # utamakan klasifikasi visual Pengelupasan Cat agar lipatan cat tidak dikira retak rambut.
-            max_yolo_conf = max((b["confidence"] for b in boxes_data), default=0.0)
-            has_rebar_or_eff = any(
-                "rebar" in str(b.get("class_name", "")).lower() or "efflorescence" in str(b.get("class_name", "")).lower()
-                for b in boxes_data
-            )
-            weak_false_crack = (
-                bool(boxes_data)
-                and not is_manual_override
-                and is_auto_or_wall
-                and max_yolo_conf < 38.0
-                and not has_rebar_or_eff
-                and bool(vis_feats.get("is_peeling_paint"))
-            )
-
-            if (not boxes_data) or weak_false_crack:
+            if not boxes_data:
+                vis_feats = cls._analyze_visual_features(processed_bytes) or {}
                 sub_fallback = jenis_kerusakan_pilihan
                 if not sub_fallback or "otomatis" in sub_fallback.lower():
-                    sub_fallback = "Pengelupasan cat" if weak_false_crack else cls._infer_visual_subdefect_fallback(image_bytes, elemen_gedung)
+                    sub_fallback = cls._infer_visual_subdefect_fallback(processed_bytes, elemen_gedung)
                 el_lookup = cls._resolve_fallback_element(elemen_gedung, sub_fallback)
                 ahsp_item = AHSPKnowledgeBase.find_by_element_and_defect(el_lookup, sub_fallback)
-                vis_box = cls._extract_visual_anomaly_box(image_bytes)
+                vis_box = cls._extract_visual_anomaly_box(processed_bytes)
                 vis_eval = compute_condition_assessment({
                     "elemen_gedung": ahsp_item["elemen_terkait"],
                     "jenis_kerusakan": ahsp_item["jenis_kerusakan"],
@@ -4205,10 +4285,10 @@ class AIAgentClient:
                     "kode_ahsp": ahsp_item["kode"],
                 }]
                 warn_reason = (
-                    f"Model YOLOv8 ({os.path.basename(model_path)}) hanya terlatih pada 4 kelas beton "
-                    f"(Crack, Efflorescence, Exposed Rebar, Spalling) dan tidak memiliki kelas khusus kerusakan arsitektur "
-                    f"seperti cat terkelupas. Sistem menggunakan Analisis Fitur Visual dan memetakan sebagai "
-                    f"'{ahsp_item['jenis_kerusakan']}'. Bila tidak sesuai, silakan pilih manual pada dropdown '2. Jenis Kerusakan'."
+                    f"Tidak ada objek yang melewati ambang batas akurasi YOLOv8 (Crack/Peeling Paint ≥ 45%, "
+                    f"Mold & Dampness ≥ 55%). Sistem menggunakan Analisis Fitur Visual sebagai referensi awal "
+                    f"('{ahsp_item['jenis_kerusakan']}'). Gunakan fitur '✏️ Tandai Manual' bila ada bercak lembap/jamur "
+                    f"yang samar agar estimasi volume dan RAB lebih presisi."
                 )
                 return cls._build_analysis_result(
                     ahsp_item=ahsp_item,
