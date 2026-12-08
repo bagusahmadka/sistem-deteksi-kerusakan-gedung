@@ -84,28 +84,60 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS Tailwind-Like UI dengan Animasi Modern, Desain Interaktif & Tipografi Kontras Tinggi
+# Custom CSS Modern Clean Blue UI dengan Tipografi Jernih & Nyaman Dipandang
 CUSTOM_CSS = """
 <style>
     /* Import Google Fonts - Plus Jakarta Sans */
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --blue-primary: #2563eb;
+        --blue-primary-hover: #1d4ed8;
+        --blue-deep: #1e3a8a;
+        --blue-sky: #0284c7;
+        --blue-soft: #eff6ff;
+        --blue-tint: #f4f8fc;
+        --border-soft: #dce7f5;
+        --border-hover: #93c5fd;
+        --text-primary: #0f2942;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --shadow-card: 0 1px 3px rgba(15, 41, 66, 0.04), 0 8px 24px -6px rgba(37, 99, 235, 0.06);
+        --shadow-hover: 0 12px 28px -8px rgba(37, 99, 235, 0.14), 0 4px 10px -2px rgba(15, 41, 66, 0.04);
+    }
 
     /* ========================================================================== */
-    /* 1. SISTEM TIPOGRAFI & WARNA TEKS DENGAN KONTRAS TINGGI (CRYSTAL CLEAR)     */
+    /* 1. SISTEM TIPOGRAFI & LATAR BELAKANG CLEAN BLUE                            */
     /* ========================================================================== */
     html, body, [class*="css"], .stApp {
-        font-family: 'Plus Jakarta Sans', sans-serif !important;
-        color: #0f172a !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        color: var(--text-primary) !important;
+        -webkit-font-smoothing: antialiased;
     }
 
-    /* Background Aplikasi dengan Grid Halus Teknik Sipil */
+    /* Background Aplikasi Bersih & Tenang dengan Nuansa Biru Lembut */
     .stApp {
-        background-color: #f8fafc;
-        background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
-        background-size: 26px 26px;
+        background-color: var(--blue-tint);
+        background-image:
+            radial-gradient(ellipse 80% 45% at 50% -10%, rgba(59, 130, 246, 0.08), transparent 70%),
+            radial-gradient(ellipse 50% 40% at 95% 15%, rgba(14, 165, 233, 0.06), transparent 65%);
+        background-attachment: fixed;
     }
 
-    /* Semua Judul (Headings) Utama - Deep Navy/Slate Kontras Tinggi */
+    /* Header atas Streamlit menyatu rapi */
+    header[data-testid="stHeader"] {
+        background: rgba(244, 248, 252, 0.82) !important;
+        backdrop-filter: blur(10px) !important;
+        border-bottom: 1px solid rgba(220, 231, 245, 0.7) !important;
+    }
+
+    /* Padding container utama yang proporsional */
+    .block-container {
+        padding-top: 2rem !important;
+        padding-bottom: 3rem !important;
+    }
+
+    /* Semua Judul (Headings) Utama - Deep Navy Bersih */
     h1, h2, h3, h4, h5, h6,
     [data-testid="stMarkdownContainer"] h1,
     [data-testid="stMarkdownContainer"] h2,
@@ -113,19 +145,26 @@ CUSTOM_CSS = """
     [data-testid="stMarkdownContainer"] h4,
     [data-testid="stMarkdownContainer"] h5,
     [data-testid="stMarkdownContainer"] h6 {
-        color: #0f172a !important;
-        font-weight: 800 !important;
-        letter-spacing: -0.3px !important;
+        color: var(--text-primary) !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.02em !important;
     }
 
     /* Paragraf & Teks Markdown Standar */
     p, li, [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {
-        color: #1e293b !important;
-        font-weight: 500 !important;
-        line-height: 1.6 !important;
+        color: #334155 !important;
+        font-weight: 400 !important;
+        line-height: 1.65 !important;
     }
 
-    /* Pengecualian Kontras untuk Kontainer Latar Gelap (Hero Banner & Kartu IKBG Global) */
+    /* Garis Pemisah Halus */
+    hr {
+        border: none !important;
+        border-top: 1px solid var(--border-soft) !important;
+        margin: 1.4rem 0 !important;
+    }
+
+    /* Pengecualian Kontras untuk Kontainer Latar Biru Gelap (Hero Banner & Kartu IKBG Global) */
     .hero-banner *,
     .hero-banner h1, .hero-banner h2, .hero-banner h3, .hero-banner h4, .hero-banner p, .hero-banner div,
     .ikbg-global-card,
@@ -135,7 +174,7 @@ CUSTOM_CSS = """
         color: #ffffff !important;
     }
     .ikbg-global-card p, .ikbg-global-card .subtext {
-        color: #e2e8f0 !important;
+        color: #dbeafe !important;
     }
 
     /* Label Form & Input Streamlit */
@@ -144,102 +183,130 @@ CUSTOM_CSS = """
     div[data-testid="stWidgetLabel"] p,
     div[data-testid="stWidgetLabel"] label,
     div[data-testid="stWidgetLabel"] span {
-        color: #0f172a !important;
-        font-weight: 800 !important;
-        font-size: 0.95rem !important;
+        color: var(--text-primary) !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
     }
 
     /* Teks Keterangan & Caption */
     .stCaption,
     div[data-testid="stCaptionContainer"] p,
     div[data-testid="stCaptionContainer"] {
-        color: #334155 !important;
-        font-weight: 600 !important;
-        font-size: 0.84rem !important;
+        color: var(--text-muted) !important;
+        font-weight: 500 !important;
+        font-size: 0.82rem !important;
     }
 
     /* Teks Input, Selectbox, & Number Input */
     div[data-baseweb="input"] input,
     div[data-baseweb="select"] span,
     div[data-baseweb="select"] div {
-        color: #0f172a !important;
-        font-weight: 700 !important;
-        font-size: 0.94rem !important;
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+        font-size: 0.92rem !important;
     }
 
     /* Radio Button Navigasi */
     div[role="radiogroup"] label p,
     div[role="radiogroup"] label span,
     div[role="radiogroup"] label div {
-        color: #0f172a !important;
-        font-weight: 700 !important;
-        font-size: 0.94rem !important;
+        color: var(--text-primary) !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
     }
 
     /* Header & Teks Accordion / Expander */
     div[data-testid="stExpander"] {
-        border-radius: 14px !important;
-        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 16px !important;
+        border: 1px solid var(--border-soft) !important;
         background: #ffffff !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
+        box-shadow: var(--shadow-card) !important;
+        overflow: hidden !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    div[data-testid="stExpander"]:hover {
+        border-color: #c7dbf7 !important;
+    }
+    div[data-testid="stExpander"] summary {
+        padding: 14px 18px !important;
+        background: #ffffff !important;
     }
     div[data-testid="stExpander"] summary span,
     div[data-testid="stExpander"] summary p {
-        color: #0f172a !important;
-        font-weight: 800 !important;
-        font-size: 1rem !important;
+        color: var(--text-primary) !important;
+        font-weight: 700 !important;
+        font-size: 0.96rem !important;
     }
     div[data-testid="stExpander"] details {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
     }
 
     /* Tabel & Dataframe Teks & Header */
     .stTable,
     div[data-testid="stDataFrame"],
     table {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
+        border-radius: 12px !important;
+    }
+    div[data-testid="stDataFrame"] {
+        border: 1px solid var(--border-soft) !important;
+        overflow: hidden !important;
+        box-shadow: 0 2px 8px rgba(15, 41, 66, 0.03) !important;
     }
     table th, [data-testid="stDataFrame"] div[role="columnheader"] {
-        background-color: #f1f5f9 !important;
-        color: #0f172a !important;
-        font-weight: 800 !important;
-        font-size: 0.88rem !important;
+        background-color: #eff6ff !important;
+        color: #1e3a8a !important;
+        font-weight: 700 !important;
+        font-size: 0.85rem !important;
     }
     table td, [data-testid="stDataFrame"] div[role="gridcell"] {
-        color: #0f172a !important;
-        font-weight: 600 !important;
-        font-size: 0.88rem !important;
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+        font-size: 0.86rem !important;
     }
 
     /* Alert Boxes (Info, Warning, Success, Error) */
+    div[data-testid="stAlert"] {
+        border-radius: 12px !important;
+        border-width: 1px !important;
+    }
     div[data-testid="stAlert"] * {
-        color: #0f172a !important;
-        font-weight: 600 !important;
-        font-size: 0.92rem !important;
+        color: var(--text-primary) !important;
+        font-weight: 500 !important;
+        font-size: 0.9rem !important;
     }
 
-    /* Sidebar Navigation Container */
+    /* Sidebar Navigation Container - Bersih & Rapi */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
-        border-right: 1.5px solid #e2e8f0 !important;
+        background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%) !important;
+        border-right: 1px solid var(--border-soft) !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label {
-        padding: 9px 14px !important;
+        padding: 10px 14px !important;
         border-radius: 12px !important;
-        transition: all 0.25s ease !important;
+        transition: all 0.2s ease !important;
         margin-bottom: 6px !important;
         background: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.03) !important;
+        border: 1px solid var(--border-soft) !important;
+        box-shadow: 0 1px 2px rgba(15, 41, 66, 0.03) !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
         background: #eff6ff !important;
         border-color: #93c5fd !important;
-        transform: translateX(4px) !important;
+        transform: translateX(3px) !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+        border-color: #60a5fa !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12) !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+        color: #1d4ed8 !important;
+        font-weight: 700 !important;
     }
 
     /* ========================================================================== */
-    /* 2. KEYFRAME ANIMASI HALUS & DINAMIS                                        */
+    /* 2. KEYFRAME ANIMASI HALUS                                                  */
     /* ========================================================================== */
     @keyframes gradientMesh {
         0% { background-position: 0% 50%; }
@@ -250,7 +317,7 @@ CUSTOM_CSS = """
     @keyframes slideFadeUp {
         0% {
             opacity: 0;
-            transform: translateY(18px);
+            transform: translateY(12px);
         }
         100% {
             opacity: 1;
@@ -260,25 +327,25 @@ CUSTOM_CSS = """
 
     @keyframes pulseGlow {
         0%, 100% {
-            box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+            box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.35);
         }
         50% {
-            box-shadow: 0 0 0 12px rgba(37, 99, 235, 0);
+            box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
         }
     }
 
     @keyframes radarDualPing {
         0% {
-            transform: scale(0.9);
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.8), 0 0 0 0 rgba(16, 185, 129, 0.4);
+            transform: scale(0.92);
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
         }
-        50% {
-            transform: scale(1.1);
-            box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.25), 0 0 0 12px rgba(16, 185, 129, 0);
+        60% {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
         }
         100% {
-            transform: scale(0.9);
-            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 0 0 0 rgba(16, 185, 129, 0);
+            transform: scale(0.92);
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
         }
     }
 
@@ -287,33 +354,23 @@ CUSTOM_CSS = """
             transform: translateY(0px);
         }
         50% {
-            transform: translateY(-8px);
+            transform: translateY(-6px);
         }
     }
 
-    @keyframes shimmerBar {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(200%); }
-    }
-
-    @keyframes btnSweep {
-        0% { transform: translateX(-100%); }
-        100% { transform: translateX(200%); }
-    }
-
     /* ========================================================================== */
-    /* 3. HERO BANNER - PERMUKAAN GELAP DENGAN TEKS PUTIH KRISTAL & ANIMASI       */
+    /* 3. HERO BANNER - BIRU MODERN, CLEAN & NYAMAN DIPANDANG                     */
     /* ========================================================================== */
     .hero-banner {
-        background: linear-gradient(-45deg, #0b1329, #172554, #0f3647, #1e1b4b, #0f172a);
-        background-size: 300% 300%;
-        animation: gradientMesh 14s ease infinite;
+        background: linear-gradient(125deg, #1e40af 0%, #2563eb 52%, #0284c7 100%);
+        background-size: 200% 200%;
+        animation: gradientMesh 18s ease infinite;
         color: #ffffff !important;
-        padding: 30px 36px;
+        padding: 28px 34px;
         border-radius: 20px;
-        margin-bottom: 26px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.4), 0 8px 16px -4px rgba(15, 23, 42, 0.25);
+        margin-bottom: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.32), 0 4px 12px -4px rgba(15, 41, 66, 0.12);
         position: relative;
         overflow: hidden;
     }
@@ -328,239 +385,245 @@ CUSTOM_CSS = """
         bottom: 0;
         left: 0;
         width: 100%;
-        height: 3.5px;
-        background: linear-gradient(90deg, #3b82f6, #06b6d4, #10b981, #f59e0b, #ec4899, #3b82f6);
-        background-size: 250% 100%;
-        animation: gradientMesh 6s linear infinite;
+        height: 3px;
+        background: linear-gradient(90deg, rgba(255,255,255,0.1), #7dd3fc, #bae6fd, rgba(255,255,255,0.1));
     }
 
     .hero-banner::after {
         content: '';
         position: absolute;
-        top: -50%;
-        right: -15%;
-        width: 320px;
-        height: 320px;
-        background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(0,0,0,0) 70%);
+        top: -45%;
+        right: -8%;
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(circle, rgba(186, 230, 253, 0.26) 0%, rgba(255, 255, 255, 0) 70%);
         pointer-events: none;
     }
 
     .hero-title {
-        font-size: 1.85rem !important;
-        font-weight: 900 !important;
-        letter-spacing: -0.5px !important;
-        margin-bottom: 10px !important;
+        font-size: 1.75rem !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.025em !important;
+        margin-bottom: 8px !important;
         color: #ffffff !important;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+        line-height: 1.25 !important;
     }
 
     .hero-subtitle {
-        font-size: 1rem !important;
-        color: #f1f5f9 !important;
-        font-weight: 500 !important;
-        line-height: 1.65 !important;
-        max-width: 950px !important;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+        font-size: 0.96rem !important;
+        color: #e0f2fe !important;
+        font-weight: 400 !important;
+        line-height: 1.6 !important;
+        max-width: 920px !important;
     }
 
-    /* Live Pulse Status Dot dengan Dual Radar Ping */
+    /* Live Pulse Status Dot */
     .live-badge {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        background: rgba(16, 185, 129, 0.25) !important;
-        border: 1.5px solid #10b981 !important;
-        color: #ecfdf5 !important;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1px solid rgba(255, 255, 255, 0.32) !important;
+        color: #ffffff !important;
         padding: 4px 12px;
         border-radius: 9999px;
-        font-size: 0.76rem;
-        font-weight: 800;
+        font-size: 0.72rem;
+        font-weight: 700;
         letter-spacing: 0.4px;
         text-transform: uppercase;
-        margin-bottom: 12px;
-        backdrop-filter: blur(4px);
+        margin-bottom: 10px;
+        backdrop-filter: blur(6px);
+    }
+
+    /* Live badge di dalam sidebar (latar terang) */
+    section[data-testid="stSidebar"] .live-badge {
+        background: #ecfdf5 !important;
+        border: 1px solid #a7f3d0 !important;
+        color: #047857 !important;
     }
 
     .live-dot {
-        width: 9px;
-        height: 9px;
-        background-color: #10b981;
+        width: 8px;
+        height: 8px;
+        background-color: #34d399;
         border-radius: 50%;
-        animation: radarDualPing 2s ease-in-out infinite;
+        display: inline-block;
+        animation: radarDualPing 2.2s ease-in-out infinite;
+    }
+
+    section[data-testid="stSidebar"] .live-dot {
+        background-color: #10b981;
     }
 
     /* ========================================================================== */
-    /* 4. CONTAINER CARD STYLING & ELEVASI HOVER                                  */
+    /* 4. CONTAINER CARD STYLING & ELEVASI HALUS                                  */
     /* ========================================================================== */
     .tw-card {
         background: #ffffff !important;
-        border: 1.5px solid #cbd5e1 !important;
-        border-radius: 18px !important;
-        padding: 24px !important;
-        box-shadow: 0 4px 10px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
-        margin-bottom: 22px !important;
-        transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
-        animation: slideFadeUp 0.5s ease-out !important;
+        border: 1px solid var(--border-soft) !important;
+        border-radius: 16px !important;
+        padding: 22px 24px !important;
+        box-shadow: var(--shadow-card) !important;
+        margin-bottom: 20px !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+        animation: slideFadeUp 0.4s ease-out !important;
         position: relative !important;
     }
 
     .tw-card:hover {
-        transform: translateY(-5px) !important;
-        box-shadow: 0 20px 30px -8px rgba(15, 23, 42, 0.12), 0 8px 12px -4px rgba(15, 23, 42, 0.05) !important;
-        border-color: #93c5fd !important;
+        transform: translateY(-2px) !important;
+        box-shadow: var(--shadow-hover) !important;
+        border-color: var(--border-hover) !important;
     }
 
     .tw-card-header {
-        border-bottom: 1.5px solid #e2e8f0;
-        padding-bottom: 14px;
-        margin-bottom: 18px;
+        border-bottom: 1px solid #e8f0fa;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
     }
 
     .tw-card h4, .tw-card h5 {
-        color: #0f172a !important;
-        font-weight: 800 !important;
+        color: var(--text-primary) !important;
+        font-weight: 700 !important;
     }
 
     .tw-card p {
-        color: #334155 !important;
-        font-weight: 500 !important;
+        color: var(--text-secondary) !important;
+        font-weight: 400 !important;
     }
 
     /* ========================================================================== */
-    /* 5. METRIC CARDS INTERAKTIF & VARIAN WARNA AKSEN                            */
+    /* 5. METRIC CARDS MODERN & BERSIH                                            */
     /* ========================================================================== */
     .metric-container {
         display: flex;
         align-items: center;
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
-        border: 1.5px solid #cbd5e1 !important;
-        border-radius: 14px !important;
-        padding: 18px 22px !important;
+        background: #ffffff !important;
+        border: 1px solid var(--border-soft) !important;
+        border-radius: 16px !important;
+        padding: 18px 20px !important;
         margin-bottom: 14px !important;
-        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
         position: relative !important;
         overflow: hidden !important;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.04) !important;
+        box-shadow: var(--shadow-card) !important;
     }
 
     .metric-container::before {
         content: '';
         position: absolute;
-        top: 0;
+        top: 10px;
+        bottom: 10px;
         left: 0;
-        width: 5px;
-        height: 100%;
-        background: linear-gradient(180deg, #2563eb, #06b6d4);
-        border-radius: 4px 0 0 4px;
-        opacity: 0.9;
-        transition: width 0.3s ease, opacity 0.3s ease;
+        width: 4px;
+        background: linear-gradient(180deg, #2563eb, #38bdf8);
+        border-radius: 0 4px 4px 0;
+        transition: width 0.22s ease;
     }
 
     .metric-container:hover {
-        transform: translateY(-4px) scale(1.02) !important;
-        box-shadow: 0 14px 28px -4px rgba(37, 99, 235, 0.18) !important;
-        border-color: #93c5fd !important;
+        transform: translateY(-2px) !important;
+        box-shadow: var(--shadow-hover) !important;
+        border-color: var(--border-hover) !important;
     }
 
     .metric-container:hover::before {
-        width: 7px;
-        opacity: 1;
+        width: 5px;
     }
 
     .metric-card-green::before { background: linear-gradient(180deg, #10b981, #059669) !important; }
     .metric-card-blue::before { background: linear-gradient(180deg, #2563eb, #1d4ed8) !important; }
     .metric-card-amber::before { background: linear-gradient(180deg, #f59e0b, #d97706) !important; }
-    .metric-card-purple::before { background: linear-gradient(180deg, #8b5cf6, #7c3aed) !important; }
-    .metric-card-cyan::before { background: linear-gradient(180deg, #06b6d4, #0891b2) !important; }
+    .metric-card-purple::before { background: linear-gradient(180deg, #6366f1, #4f46e5) !important; }
+    .metric-card-cyan::before { background: linear-gradient(180deg, #0ea5e9, #0284c7) !important; }
 
     .metric-value {
-        font-size: 1.6rem !important;
-        font-weight: 900 !important;
-        color: #0f172a !important;
-        letter-spacing: -0.5px !important;
-        transition: transform 0.25s ease !important;
-    }
-
-    .metric-container:hover .metric-value {
-        transform: scale(1.03) !important;
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: var(--text-primary) !important;
+        letter-spacing: -0.025em !important;
+        margin-top: 4px !important;
     }
 
     .metric-label {
-        font-size: 0.84rem !important;
-        font-weight: 800 !important;
-        color: #1e293b !important;
+        font-size: 0.76rem !important;
+        font-weight: 700 !important;
+        color: var(--text-muted) !important;
         text-transform: uppercase !important;
-        letter-spacing: 0.5px !important;
+        letter-spacing: 0.05em !important;
     }
 
     /* ========================================================================== */
-    /* 6. STATUS BADGES BERWARNA HIDUP & KONTRAS TINGGI                           */
+    /* 6. STATUS BADGES CLEAN PASTEL & MUDAH DIBACA                               */
     /* ========================================================================== */
     .badge-ringan {
-        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%) !important;
-        color: #14532d !important;
-        padding: 6px 14px !important;
+        background: #ecfdf5 !important;
+        color: #065f46 !important;
+        padding: 5px 13px !important;
         border-radius: 9999px !important;
-        font-size: 0.8rem !important;
-        font-weight: 800 !important;
-        border: 1.5px solid #86efac !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        border: 1px solid #a7f3d0 !important;
         display: inline-block !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     .badge-ringan:hover {
-        transform: scale(1.06) !important;
-        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.18) !important;
     }
 
     .badge-sedang {
-        background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%) !important;
-        color: #78350f !important;
-        padding: 6px 14px !important;
+        background: #fffbeb !important;
+        color: #92400e !important;
+        padding: 5px 13px !important;
         border-radius: 9999px !important;
-        font-size: 0.8rem !important;
-        font-weight: 800 !important;
-        border: 1.5px solid #fde047 !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        border: 1px solid #fde68a !important;
         display: inline-block !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     .badge-sedang:hover {
-        transform: scale(1.06) !important;
-        box-shadow: 0 4px 12px rgba(234, 179, 8, 0.35) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.18) !important;
     }
 
     .badge-berat {
-        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%) !important;
-        color: #7f1d1d !important;
-        padding: 6px 14px !important;
+        background: #fef2f2 !important;
+        color: #991b1b !important;
+        padding: 5px 13px !important;
         border-radius: 9999px !important;
-        font-size: 0.8rem !important;
-        font-weight: 800 !important;
-        border: 1.5px solid #fca5a5 !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        border: 1px solid #fecaca !important;
         display: inline-block !important;
         transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
     .badge-berat:hover {
-        transform: scale(1.06) !important;
-        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.18) !important;
     }
 
     .badge-ahsp {
-        background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
-        color: #0369a1 !important;
-        padding: 6px 14px !important;
+        background: #eff6ff !important;
+        color: #1d4ed8 !important;
+        padding: 5px 13px !important;
         border-radius: 9999px !important;
-        font-size: 0.8rem !important;
-        font-weight: 800 !important;
-        border: 1.5px solid #7dd3fc !important;
+        font-size: 0.76rem !important;
+        font-weight: 700 !important;
+        border: 1px solid #bfdbfe !important;
         display: inline-block !important;
         transition: transform 0.2s ease !important;
     }
-    .badge-ahsp:hover {
-        transform: scale(1.05) !important;
+    .hero-banner .badge-ahsp {
+        background: rgba(255, 255, 255, 0.18) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        backdrop-filter: blur(6px);
     }
 
     /* ========================================================================== */
-    /* 7. PROSEDUR METODE KERJA / STEPS (TAMPILAN KARTU TAHAPAN MODERN)           */
+    /* 7. PROSEDUR METODE KERJA / STEPS                                           */
     /* ========================================================================== */
     .repair-steps-grid {
         display: grid;
@@ -570,21 +633,21 @@ CUSTOM_CSS = """
         margin-bottom: 14px;
     }
     .repair-step-card {
-        background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%);
-        border: 1.5px solid #cbd5e1;
-        border-top: 4px solid #2563eb;
+        background: #ffffff;
+        border: 1px solid var(--border-soft);
+        border-top: 3px solid var(--blue-primary);
         border-radius: 14px;
-        padding: 16px 16px 14px 16px;
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
-        transition: all 0.25s ease;
+        padding: 16px;
+        box-shadow: var(--shadow-card);
+        transition: all 0.22s ease;
         display: flex;
         flex-direction: column;
         gap: 8px;
     }
     .repair-step-card:hover {
-        transform: translateY(-3px);
-        border-color: #2563eb;
-        box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.22);
+        transform: translateY(-2px);
+        border-color: var(--border-hover);
+        box-shadow: var(--shadow-hover);
     }
     .repair-step-badge {
         display: inline-flex;
@@ -595,15 +658,15 @@ CUSTOM_CSS = """
         border: 1px solid #bfdbfe;
         border-radius: 999px;
         padding: 3px 10px;
-        font-size: 0.74rem;
-        font-weight: 800;
+        font-size: 0.72rem;
+        font-weight: 700;
         width: fit-content;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.3px;
     }
     .repair-step-body {
-        font-size: 0.9rem !important;
-        font-weight: 600 !important;
-        color: #0f172a !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        color: var(--text-primary) !important;
         line-height: 1.55 !important;
     }
 
@@ -620,128 +683,124 @@ CUSTOM_CSS = """
     .ikbg-status-card {
         padding: 12px 10px;
         border-radius: 12px;
-        border: 1.5px solid #cbd5e1;
-        background: #ffffff;
+        border: 1px solid var(--border-soft);
+        background: #f8fbff;
         text-align: center;
-        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        transition: all 0.22s ease;
     }
 
     .ikbg-status-card.active-rutin {
-        border: 2px solid #16a34a !important;
-        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
-        box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28) !important;
-        transform: translateY(-3px) !important;
+        border: 1.5px solid #10b981 !important;
+        background: #ecfdf5 !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16) !important;
+        transform: translateY(-2px) !important;
     }
 
     .ikbg-status-card.active-preventif {
-        border: 2px solid #d97706 !important;
-        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
-        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28) !important;
-        transform: translateY(-3px) !important;
+        border: 1.5px solid #f59e0b !important;
+        background: #fffbeb !important;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16) !important;
+        transform: translateY(-2px) !important;
     }
 
     .ikbg-status-card.active-korektif {
-        border: 2px solid #ea580c !important;
-        background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
-        box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28) !important;
-        transform: translateY(-3px) !important;
+        border: 1.5px solid #f97316 !important;
+        background: #fff7ed !important;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.16) !important;
+        transform: translateY(-2px) !important;
     }
 
     .ikbg-status-card.active-rehabilitatif {
-        border: 2px solid #dc2626 !important;
-        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%) !important;
-        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28) !important;
-        transform: translateY(-3px) !important;
+        border: 1.5px solid #ef4444 !important;
+        background: #fef2f2 !important;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.16) !important;
+        transform: translateY(-2px) !important;
     }
 
     /* ========================================================================== */
-    /* 9. PLACEHOLDER UNGGAH FOTO INTERAKTIF                                      */
+    /* 9. PLACEHOLDER UNGGAH FOTO CLEAN & MODERN                                  */
     /* ========================================================================== */
     .upload-placeholder {
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        border: 2px dashed #93c5fd;
-        border-radius: 16px;
-        padding: 40px 20px;
+        background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+        border: 1.5px dashed #93c5fd;
+        border-radius: 18px;
+        padding: 46px 24px;
         text-align: center;
-        color: #334155;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        color: var(--text-secondary);
+        transition: all 0.25s ease;
+        box-shadow: var(--shadow-card);
     }
 
     .upload-placeholder:hover {
-        border-color: #2563eb;
+        border-color: var(--blue-primary);
         background: #eff6ff;
-        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.15);
+        box-shadow: var(--shadow-hover);
     }
 
     .floating-icon {
-        font-size: 3.2rem;
+        font-size: 3rem;
         display: inline-block;
-        animation: floatSlow 3.2s ease-in-out infinite;
+        animation: floatSlow 3.5s ease-in-out infinite;
     }
 
     /* ========================================================================== */
-    /* 10. TOMBOL STREAMLIT (AKSI, ANALISIS, UNDUH EXCEL, PDF, CSV)               */
+    /* 10. TOMBOL STREAMLIT (CLEAN MODERN BLUE)                                   */
     /* ========================================================================== */
-    
-    /* Aturan Global Tombol: Pastikan teks di dalam tombol SELALU terlihat kontras */
     div.stButton > button,
     div.stDownloadButton > button {
         border-radius: 12px !important;
-        font-weight: 800 !important;
-        font-size: 0.95rem !important;
-        padding: 0.7rem 1.6rem !important;
-        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        font-weight: 700 !important;
+        font-size: 0.92rem !important;
+        padding: 0.68rem 1.4rem !important;
+        transition: all 0.22s ease !important;
         cursor: pointer !important;
         position: relative !important;
+        letter-spacing: 0.01em !important;
     }
 
-    /* 1. Tombol Primary (Analisis Deteksi AI): Biru Elektrik Modern */
+    /* 1. Tombol Primary (Analisis Deteksi AI): Biru Modern Clean */
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%) !important;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
         color: #ffffff !important;
-        border: none !important;
-        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45) !important;
+        border: 1px solid #1d4ed8 !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28) !important;
     }
-    
-    /* 2. Tombol Download Excel (Primary): Hijau Emerald Standar Excel dengan Teks Putih Tebal */
+
+    /* 2. Tombol Download Primary (PDF): Biru Ocean Clean */
     div.stDownloadButton > button[kind="primary"],
     div.stDownloadButton > button[data-testid="baseButton-primary"] {
-        background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
+        background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
         color: #ffffff !important;
-        border: 1.5px solid #15803d !important;
-        box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35) !important;
+        border: 1px solid #1d4ed8 !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.26) !important;
     }
 
-    /* 3. Tombol Download PDF (Secondary): Biru Royal Standar Dokumen dengan Teks Putih Tebal */
+    /* 3. Tombol Download Secondary (PDF): Biru Royal Clean */
     div.stDownloadButton > button[kind="secondary"],
     div.stDownloadButton > button[data-testid="baseButton-secondary"] {
         background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
         color: #ffffff !important;
-        border: 1.5px solid #1e40af !important;
-        box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35) !important;
+        border: 1px solid #1e40af !important;
+        box-shadow: 0 4px 14px rgba(30, 64, 175, 0.24) !important;
     }
 
-    /* 4. Tombol Download Lainnya (CSV / Default): Biru Slate Solid dengan Teks Putih */
+    /* 4. Tombol Download Default */
     div.stDownloadButton > button {
-        background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%) !important;
+        background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%) !important;
         color: #ffffff !important;
-        border: 1.5px solid #0284c7 !important;
-        box-shadow: 0 4px 16px rgba(3, 105, 161, 0.3) !important;
+        border: 1px solid #2563eb !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.24) !important;
     }
 
-    /* 5. Tombol Sekunder Non-Download (Hapus ID, dll): Putih Bersih dengan Border Slate */
+    /* 5. Tombol Sekunder Non-Download: Putih Bersih dengan Border Biru Lembut */
     div.stButton > button[kind="secondary"] {
         background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1.5px solid #cbd5e1 !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--border-soft) !important;
+        box-shadow: 0 1px 3px rgba(15, 41, 66, 0.04) !important;
     }
 
-    /* ========================================================================== */
-    /* PEMBERSIH WARNA TEKS TOMBOL: Override Paksa Seluruh Tag Paragraf di Tombol */
-    /* ========================================================================== */
+    /* Warna Teks Kontras di Dalam Tombol */
     div.stDownloadButton > button *,
     div.stDownloadButton > button p,
     div.stDownloadButton > button span,
@@ -754,129 +813,143 @@ CUSTOM_CSS = """
     div.stButton > button[kind="primary"] [data-testid="stMarkdownContainer"] *,
     div.stButton > button[kind="primary"] [data-testid="stMarkdownContainer"] p {
         color: #ffffff !important;
-        font-weight: 800 !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+        font-weight: 700 !important;
     }
 
     div.stButton > button[kind="secondary"] *,
     div.stButton > button[kind="secondary"] p,
     div.stButton > button[kind="secondary"] span,
     div.stButton > button[kind="secondary"] [data-testid="stMarkdownContainer"] p {
-        color: #0f172a !important;
-        font-weight: 800 !important;
+        color: var(--text-primary) !important;
+        font-weight: 600 !important;
     }
 
-    /* Hover States Efek Angkat Halus */
-    div.stButton > button:hover,
+    /* Hover States Halus */
+    div.stButton > button[kind="primary"]:hover,
     div.stDownloadButton > button:hover {
-        transform: translateY(-2px) scale(1.01) !important;
-        filter: brightness(1.08) !important;
-        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.34) !important;
+        filter: brightness(1.04) !important;
     }
     div.stButton > button[kind="secondary"]:hover {
-        background: #f8fafc !important;
-        border-color: #2563eb !important;
-        color: #2563eb !important;
+        background: #f0f7ff !important;
+        border-color: #60a5fa !important;
+        color: #1d4ed8 !important;
+        transform: translateY(-1px) !important;
     }
     div.stButton > button[kind="secondary"]:hover * {
-        color: #2563eb !important;
+        color: #1d4ed8 !important;
     }
 
-    /* Tab Navigasi Kontras Tinggi */
+    /* Tab Navigasi Clean Blue */
     div[data-testid="stTabs"] button[data-baseweb="tab"] {
-        color: #334155 !important;
-        font-weight: 700 !important;
-        font-size: 0.95rem !important;
+        color: var(--text-muted) !important;
+        font-weight: 600 !important;
+        font-size: 0.92rem !important;
+        padding-bottom: 10px !important;
     }
     div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-        color: #2563eb !important;
-        font-weight: 800 !important;
-        border-bottom-color: #2563eb !important;
+        color: var(--blue-primary) !important;
+        font-weight: 700 !important;
+        border-bottom-color: var(--blue-primary) !important;
     }
 
-    /* Native Metric Cards High Contrast */
+    /* Native Metric Cards Clean */
     div[data-testid="stMetric"] {
         background: #ffffff !important;
-        border: 1.5px solid #cbd5e1 !important;
-        border-radius: 12px !important;
-        padding: 12px 16px !important;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+        border: 1px solid var(--border-soft) !important;
+        border-radius: 14px !important;
+        padding: 14px 18px !important;
+        box-shadow: var(--shadow-card) !important;
     }
     div[data-testid="stMetricValue"] {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
         font-weight: 800 !important;
     }
     div[data-testid="stMetricValue"] > div {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
     }
     div[data-testid="stMetricLabel"] p {
-        color: #475569 !important;
-        font-weight: 700 !important;
+        color: var(--text-muted) !important;
+        font-weight: 600 !important;
     }
 
-    /* Form Inputs & Selectbox Kontras Tinggi */
-    div[data-baseweb="input"] {
+    /* Form Inputs & Selectbox Modern */
+    div[data-baseweb="input"],
+    div[data-baseweb="base-input"] {
         background-color: #ffffff !important;
-        border-color: #cbd5e1 !important;
+        border-color: var(--border-soft) !important;
+        border-radius: 10px !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    div[data-baseweb="input"]:focus-within,
+    div[data-baseweb="base-input"]:focus-within {
+        border-color: var(--blue-primary) !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
     }
     div[data-baseweb="input"] input {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
         background-color: #ffffff !important;
     }
     div[data-baseweb="select"] > div {
         background-color: #ffffff !important;
-        color: #0f172a !important;
+        border-color: var(--border-soft) !important;
+        border-radius: 10px !important;
+        color: var(--text-primary) !important;
     }
     div[data-baseweb="popover"], div[role="listbox"] {
         background-color: #ffffff !important;
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
+        border-radius: 12px !important;
     }
     div[role="option"] {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
     }
     textarea {
-        color: #0f172a !important;
+        color: var(--text-primary) !important;
         background-color: #ffffff !important;
+        border-radius: 10px !important;
     }
 
-    /* File Uploader Visual Besar dengan Ikon Kamera */
+    /* File Uploader Clean Blue */
     div[data-testid="stFileUploader"] {
-        background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
-        border: 2.5px dashed #2563eb;
-        border-radius: 18px;
-        padding: 22px 20px;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        background: #ffffff;
+        border: 1.5px dashed #93c5fd;
+        border-radius: 16px;
+        padding: 18px 18px;
+        transition: all 0.25s ease;
+        box-shadow: var(--shadow-card);
     }
     div[data-testid="stFileUploader"]:hover {
-        border-color: #1d4ed8;
-        background: #e0ecff;
-        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.16);
+        border-color: var(--blue-primary);
+        background: #f5f9ff;
+        box-shadow: var(--shadow-hover);
     }
     div[data-testid="stFileUploaderDropzone"] {
-        min-height: 165px !important;
-        padding: 24px 16px !important;
+        min-height: 155px !important;
+        padding: 20px 16px !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         justify-content: center !important;
         text-align: center !important;
+        background: transparent !important;
     }
     .camera-upload-hero {
-        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-        border: 2px solid #93c5fd;
+        background: linear-gradient(135deg, #f0f7ff 0%, #e0effe 100%);
+        border: 1px solid #bfdbfe;
         border-radius: 16px;
-        padding: 18px 16px 12px 16px;
+        padding: 18px 16px 14px 16px;
         text-align: center;
         margin-bottom: 10px;
     }
     .camera-upload-caption {
         text-align: center;
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: #b91c1c;
-        background: #fef2f2;
-        border: 1px solid #fecaca;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #92400e;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
         border-radius: 10px;
         padding: 8px 12px;
         margin-top: 8px;
@@ -889,21 +962,20 @@ CUSTOM_CSS = """
         height: 7px;
     }
     ::-webkit-scrollbar-track {
-        background: #f1f5f9;
+        background: #eef4fb;
     }
     ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 4px;
+        background: #bfd5f2;
+        border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        background: #93b8eb;
     }
 
     /* ========================================================================== */
     /* 11. RESPONSIVE DESIGN (MOBILE & TABLET VIEWPORT FIXES)                     */
     /* ========================================================================== */
     @media (max-width: 768px) {
-        /* Optimalisasi padding container agar layar HP tidak kepotong */
         .block-container {
             padding-top: 1.25rem !important;
             padding-bottom: 2rem !important;
@@ -912,22 +984,20 @@ CUSTOM_CSS = """
             max-width: 100% !important;
         }
 
-        /* Hero Banner responsif */
         .hero-banner {
-            padding: 20px 16px !important;
-            border-radius: 14px !important;
+            padding: 20px 18px !important;
+            border-radius: 16px !important;
             margin-bottom: 16px !important;
         }
         .hero-title {
-            font-size: 1.35rem !important;
+            font-size: 1.3rem !important;
             line-height: 1.3 !important;
         }
         .hero-subtitle {
-            font-size: 0.88rem !important;
+            font-size: 0.86rem !important;
             line-height: 1.5 !important;
         }
 
-        /* Penyesuaian Kolom Streamlit (Horizontal Block) di Layar HP */
         div[data-testid="stHorizontalBlock"] {
             flex-direction: column !important;
             flex-wrap: wrap !important;
@@ -940,7 +1010,6 @@ CUSTOM_CSS = """
             margin-bottom: 4px !important;
         }
 
-        /* Metric card responsif memenuhi lebar hp dengan rapi */
         .metric-container {
             padding: 14px 16px !important;
             margin-bottom: 10px !important;
@@ -948,14 +1017,13 @@ CUSTOM_CSS = """
             box-sizing: border-box !important;
         }
         .metric-value {
-            font-size: 1.35rem !important;
+            font-size: 1.3rem !important;
             word-break: break-word !important;
         }
         .metric-label {
-            font-size: 0.76rem !important;
+            font-size: 0.74rem !important;
         }
 
-        /* Grid Status Penilaian IKBG (2 kolom di HP) */
         .ikbg-status-grid {
             grid-template-columns: repeat(2, 1fr) !important;
             gap: 8px !important;
@@ -965,21 +1033,18 @@ CUSTOM_CSS = """
             font-size: 0.8rem !important;
         }
 
-        /* Card Container Padding */
         .tw-card {
             padding: 16px !important;
             border-radius: 14px !important;
             margin-bottom: 16px !important;
         }
 
-        /* Tombol di HP dibuat full width agar mudah disentuh */
         div.stButton > button, div.stDownloadButton > button {
             width: 100% !important;
             padding: 0.7rem 1rem !important;
-            font-size: 0.92rem !important;
+            font-size: 0.9rem !important;
         }
 
-        /* Tabel & Dataframe dapat di-scroll horizontal tanpa membuat halaman kepotong */
         div[data-testid="stTable"],
         div[data-testid="stDataFrame"],
         .stTable,
@@ -990,11 +1055,10 @@ CUSTOM_CSS = """
             display: block !important;
         }
 
-        /* Gambar responsif */
         img {
             max-width: 100% !important;
             height: auto !important;
-            border-radius: 10px !important;
+            border-radius: 12px !important;
         }
     }
 </style>
@@ -5140,14 +5204,14 @@ def get_auto_coordinates() -> str:
 # Sidebar Navigasi
 st.sidebar.markdown("""
 <div style="text-align: center; padding: 14px 0 18px 0;">
-    <div style="display: inline-block; padding: 14px; background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 20px; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px;">
-        <span style="font-size: 2.2rem;">🏢</span>
+    <div style="display: inline-block; padding: 14px 16px; background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%); border-radius: 18px; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25); border: 1px solid rgba(255,255,255,0.25); margin-bottom: 10px;">
+        <span style="font-size: 2.1rem;">🏢</span>
     </div>
-    <h3 style="margin: 6px 0 0 0; color: #0f172a; font-weight: 900; letter-spacing: -0.5px; font-size: 1.15rem; line-height: 1.3;">SIPEKA (Sistem Deteksi Kerusakan Gedung)</h3>
-    <div class="live-badge" style="margin-top: 6px; padding: 2px 10px; font-size: 0.72rem;">
+    <h3 style="margin: 4px 0 0 0; color: #0f2942; font-weight: 800; letter-spacing: -0.02em; font-size: 1.08rem; line-height: 1.35;">SIPEKA (Sistem Deteksi Kerusakan Gedung)</h3>
+    <div class="live-badge" style="margin-top: 8px; padding: 3px 11px; font-size: 0.7rem;">
         <span class="live-dot"></span> SISTEM ONLINE
     </div>
-    <p style="font-size: 0.8rem; color: #1e293b; font-weight: 600; margin: 4px 0 0 0; line-height: 1.4;">Pemeliharaan Bangunan Gedung<br><b style="color: #0f172a;">Perwal Semarang No. 55 Tahun 2025 (TA 2026)</b></p>
+    <p style="font-size: 0.78rem; color: #475569; font-weight: 500; margin: 6px 0 0 0; line-height: 1.45;">Pemeliharaan Bangunan Gedung<br><b style="color: #1e3a8a;">Perwal Semarang No. 55 Tahun 2025 (TA 2026)</b></p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -5188,14 +5252,14 @@ else:
     offline_toggle = False
 
 st.sidebar.markdown("""
-<div style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); border-radius: 12px; padding: 14px; border: 1.5px solid #cbd5e1; font-size: 0.8rem; color: #0f172a; font-weight: 500; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-    <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+<div style="background: #ffffff; border-radius: 14px; padding: 14px 15px; border: 1px solid #dce7f5; font-size: 0.79rem; color: #334155; font-weight: 500; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05); line-height: 1.55;">
+    <div style="display:flex; align-items:center; gap:7px; margin-bottom:8px;">
         <span class="live-dot" style="width:7px; height:7px;"></span>
-        <span style="font-weight:800; color:#0f172a;">STATUS SISTEM AKTIF</span>
+        <span style="font-weight:700; color:#1e3a8a; letter-spacing:0.03em; font-size:0.74rem;">STATUS SISTEM AKTIF</span>
     </div>
-    <b style="color:#0f172a;">Database:</b> SQLite3 (<code>pemeliharaan_gedung.db</code>)<br>
-    <b style="color:#0f172a;">Engine:</b> Deep Learning YOLOv8<br>
-    <b style="color:#0f172a;">Standar Acuan:</b> AHSP Jateng 2025 (SE 73/SE/Dk/2023) & Perwal Semarang 55/2025
+    <b style="color:#0f2942;">Database:</b> SQLite3 (<code>pemeliharaan_gedung.db</code>)<br>
+    <b style="color:#0f2942;">Engine:</b> Deep Learning YOLOv8<br>
+    <b style="color:#0f2942;">Standar Acuan:</b> AHSP Jateng 2025 (SE 73/SE/Dk/2023) & Perwal Semarang 55/2025
 </div>
 """, unsafe_allow_html=True)
 
@@ -5203,12 +5267,12 @@ st.sidebar.markdown("""
 _detected_yolo_weight = AIAgentClient.get_yolo_model_path()
 if _detected_yolo_weight:
     st.sidebar.markdown(f"""
-    <div style="background: #ecfdf5; border-radius: 10px; padding: 12px; border: 1.5px solid #6ee7b7; font-size: 0.78rem; color: #065f46; margin-top: 10px; box-shadow: 0 2px 6px rgba(16,185,129,0.08);">
+    <div style="background: #f0fdf4; border-radius: 12px; padding: 12px 14px; border: 1px solid #bbf7d0; font-size: 0.78rem; color: #065f46; margin-top: 10px; box-shadow: 0 2px 6px rgba(16,185,129,0.06);">
         <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size: 1rem;">🟢</span>
+            <span style="font-size: 0.95rem;">🟢</span>
             <b style="color:#065f46;">Model YOLOv8 Terdeteksi</b>
         </div>
-        <div style="margin-top: 5px; font-size: 0.74rem; color: #047857; line-height: 1.4;">
+        <div style="margin-top: 5px; font-size: 0.74rem; color: #047857; line-height: 1.45;">
             File: <code>{os.path.basename(_detected_yolo_weight)}</code><br>
             Cakupan: Arsitektur & Struktur Gedung
         </div>
@@ -5216,12 +5280,12 @@ if _detected_yolo_weight:
     """, unsafe_allow_html=True)
 else:
     st.sidebar.markdown("""
-    <div style="background: #eff6ff; border-radius: 10px; padding: 12px; border: 1.5px solid #bfdbfe; font-size: 0.78rem; color: #1e40af; margin-top: 10px; box-shadow: 0 2px 6px rgba(37,99,235,0.06);">
+    <div style="background: #eff6ff; border-radius: 12px; padding: 12px 14px; border: 1px solid #bfdbfe; font-size: 0.78rem; color: #1e40af; margin-top: 10px; box-shadow: 0 2px 6px rgba(37,99,235,0.06);">
         <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size: 1rem;">🔵</span>
+            <span style="font-size: 0.95rem;">🔵</span>
             <b style="color:#1e40af;">Civil AI Engine Siap</b>
         </div>
-        <div style="margin-top: 5px; font-size: 0.73rem; color: #1d4ed8; line-height: 1.4;">
+        <div style="margin-top: 5px; font-size: 0.73rem; color: #1d4ed8; line-height: 1.45;">
             Letakkan file <code>best.pt</code> hasil training di folder <code>weights/</code> untuk mengaktifkan inferensi YOLOv8.
         </div>
     </div>
@@ -5238,7 +5302,7 @@ if menu == "📊 Dashboard Utama & Input Data":
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
             <div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                    <span class="badge-ahsp" style="background:#2563eb; color:#ffffff; border:none; padding:4px 12px;">MANAJEMEN PEMELIHARAAN GEDUNG</span>
+                    <span class="badge-ahsp" style="padding:4px 12px;">MANAJEMEN PEMELIHARAAN GEDUNG</span>
                     <div class="live-badge" style="margin-bottom:0;">
                         <span class="live-dot"></span> YOLOV8 ENGINE SIAP
                     </div>
@@ -5365,9 +5429,9 @@ if menu == "📊 Dashboard Utama & Input Data":
         # Area Unggah Foto Diperbesar dengan Visual Kamera
         st.markdown("""
         <div class="camera-upload-hero">
-            <div style="font-size: 3.1rem; line-height: 1; margin-bottom: 6px;">📷</div>
-            <div style="font-size: 1rem; font-weight: 800; color: #0f172a;">1. Unggah Foto Kerusakan Bangunan</div>
-            <div style="font-size: 0.82rem; font-weight: 600; color: #334155;">Ambil foto langsung dari kamera atau pilih berkas JPG / PNG</div>
+            <div style="font-size: 2.8rem; line-height: 1; margin-bottom: 8px;">📷</div>
+            <div style="font-size: 0.98rem; font-weight: 700; color: #0f2942;">1. Unggah Foto Kerusakan Bangunan</div>
+            <div style="font-size: 0.82rem; font-weight: 500; color: #475569; margin-top: 2px;">Ambil foto langsung dari kamera atau pilih berkas JPG / PNG</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -5487,8 +5551,8 @@ if menu == "📊 Dashboard Utama & Input Data":
             st.markdown("""
             <div class="upload-placeholder">
                 <span class="floating-icon">📸</span>
-                <p style="margin-top: 14px; font-weight: 800; color: #0f172a; font-size: 1.05rem;">Belum ada foto yang dipilih</p>
-                <p style="font-size: 0.86rem; color: #1e293b; font-weight: 600; margin: 0; max-width: 320px; margin-inline: auto;">Pilih foto kerusakan pada kotak unggah di sebelah kiri untuk pratinjau citra dan memulai analisis.</p>
+                <p style="margin-top: 14px; font-weight: 700; color: #0f2942; font-size: 1.02rem; margin-bottom: 6px;">Belum ada foto yang dipilih</p>
+                <p style="font-size: 0.86rem; color: #64748b; font-weight: 500; margin: 0; max-width: 330px; margin-inline: auto;">Pilih foto kerusakan pada kotak unggah di sebelah kiri untuk pratinjau citra dan memulai analisis.</p>
             </div>
             """, unsafe_allow_html=True)
 
@@ -5728,14 +5792,14 @@ if menu == "📊 Dashboard Utama & Input Data":
         sat_calc = res.get("satuan", "m2")
 
         st.markdown(f"""
-        <div style="background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%); border: 2px solid #86efac; border-radius: 14px; padding: 18px 22px; margin: 14px 0 18px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div style="background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%); border: 1px solid #bfdbfe; border-radius: 16px; padding: 18px 24px; margin: 14px 0 18px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);">
             <div>
-                <div style="font-size: 0.78rem; font-weight: 800; color: #166534; text-transform: uppercase; letter-spacing: 0.7px;">Total Estimasi Anggaran Perbaikan (RAB)</div>
-                <div style="font-size: 0.92rem; color: #1e293b; font-weight: 600; margin-top: 4px;">
+                <div style="font-size: 0.76rem; font-weight: 700; color: #1d4ed8; text-transform: uppercase; letter-spacing: 0.06em;">Total Estimasi Anggaran Perbaikan (RAB)</div>
+                <div style="font-size: 0.92rem; color: #334155; font-weight: 500; margin-top: 4px;">
                     {res.get('deskripsi_ahsp')} ({vol_calc:.2f} {sat_calc})
                 </div>
             </div>
-            <div style="font-size: 1.75rem; font-weight: 900; color: #15803d;">
+            <div style="font-size: 1.7rem; font-weight: 800; color: #1e40af; letter-spacing: -0.02em;">
                 {format_rupiah(res.get('total_biaya', 0))}
             </div>
         </div>
@@ -5824,9 +5888,9 @@ if menu == "📊 Dashboard Utama & Input Data":
                 with c_ket:
                     if ket_txt:
                         st.markdown(f"""
-                        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; height:100%;">
-                            <div style="font-size:0.78rem; font-weight:800; color:#0f172a; text-transform:uppercase; margin-bottom:4px;">📌 Keterangan Kerusakan</div>
-                            <div style="font-size:0.86rem; color:#334155; line-height:1.45;">{ket_txt}</div>
+                        <div style="background:#f8fbff; border:1px solid #dce7f5; border-radius:12px; padding:12px 16px; height:100%;">
+                            <div style="font-size:0.76rem; font-weight:700; color:#1e3a8a; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:5px;">📌 Keterangan Kerusakan</div>
+                            <div style="font-size:0.86rem; color:#334155; line-height:1.5;">{ket_txt}</div>
                         </div>
                         """, unsafe_allow_html=True)
                 with c_pen:
@@ -5891,7 +5955,7 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
     st.markdown("""
     <div class="hero-banner">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-            <span class="badge-ahsp" style="background:#0891b2; color:#ffffff; border:none; padding:4px 12px;">MODUL AUDIT & HISTORI</span>
+            <span class="badge-ahsp" style="padding:4px 12px;">MODUL AUDIT & HISTORI</span>
             <div class="live-badge" style="margin-bottom:0;">
                 <span class="live-dot"></span> DATABASE TERHUBUNG
             </div>
@@ -5964,7 +6028,7 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
         # PILIHAN C: KARTU EKSEKUTIF INDEKS KESEHATAN GEDUNG KUMULATIF (IKBG GLOBAL)
         # -----------------------------------------------------------------------------------------
         st.markdown(f"""
-        <div class="ikbg-global-card" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 22px; color: #ffffff !important; box-shadow: 0 10px 25px rgba(15,23,42,0.25); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px;">
+        <div class="ikbg-global-card" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 58%, #0284c7 100%); border-radius: 18px; padding: 24px 26px; color: #ffffff !important; box-shadow: 0 14px 32px -10px rgba(37, 99, 235, 0.32); border: 1px solid rgba(255,255,255,0.2); margin-bottom: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
                 <div style="flex: 1; min-width: 280px;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -6095,8 +6159,8 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
 
         # Baris Tombol Aksi Ekspor (Hanya PDF sesuai Revisi)
         st.markdown("""
-        <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 16px 20px; margin-top: 20px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">
-            <div style="font-size: 0.95rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+        <div style="background: #ffffff; border: 1px solid #dce7f5; border-radius: 14px; padding: 15px 20px; margin-top: 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.04);">
+            <div style="font-size: 0.94rem; font-weight: 700; color: #0f2942; display: flex; align-items: center; gap: 8px;">
                 <span>📥</span> <span>Opsi Ekspor Laporan Resmi Pemeriksaan:</span>
             </div>
         </div>
@@ -6165,8 +6229,8 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
 # 7. FOOTER APLIKASI WEB
 # ==================================================================================================
 st.markdown("""
-<div style="text-align: center; margin-top: 50px; padding: 24px 0; border-top: 1.5px solid #cbd5e1; font-size: 0.86rem; color: #1e293b; font-weight: 500;">
-    <b style="color: #0f172a; font-weight: 800;">SIPEKA (Sistem Deteksi Kerusakan Gedung)</b><br>
-    Manajemen Pemeliharaan &amp; Perawatan Bangunan Gedung | Standar Acuan: <span style="color: #0f172a; font-weight: 700;">AHSP Jateng 2025 (SE 73/SE/Dk/2023) &amp; Perwal Semarang No. 55/2025 (TA 2026)</span>
+<div style="text-align: center; margin-top: 48px; padding: 22px 0; border-top: 1px solid #dce7f5; font-size: 0.84rem; color: #64748b; font-weight: 500;">
+    <b style="color: #0f2942; font-weight: 700;">SIPEKA (Sistem Deteksi Kerusakan Gedung)</b><br>
+    Manajemen Pemeliharaan &amp; Perawatan Bangunan Gedung | Standar Acuan: <span style="color: #1e3a8a; font-weight: 600;">AHSP Jateng 2025 (SE 73/SE/Dk/2023) &amp; Perwal Semarang No. 55/2025 (TA 2026)</span>
 </div>
 """, unsafe_allow_html=True)
