@@ -2132,21 +2132,6 @@ class AHSPKnowledgeBase:
             "Talang air atap bocor",
             "Rangka atap mengalami korosi",
         ],
-        "Struktur - Balok Beton Bertulang": [
-            "Retak Struktur (Crack)",
-            "Spalling / Keropos",
-            "Tulangan Terbuka (Exposed Rebar)",
-        ],
-        "Struktur - Kolom Struktur Beton": [
-            "Spalling / Keropos",
-            "Retak Struktur (Crack)",
-            "Tulangan Terbuka (Exposed Rebar)",
-        ],
-        "Struktur - Pelat Lantai / Dak Beton": [
-            "Rembesan / Bocor & Efflorescence",
-            "Retak Pelat Beton",
-            "Spalling Bawah Pelat",
-        ],
     }
 
     CATALOG = {
@@ -5274,7 +5259,7 @@ if _detected_yolo_weight:
         </div>
         <div style="margin-top: 5px; font-size: 0.74rem; color: #047857; line-height: 1.45;">
             File: <code>{os.path.basename(_detected_yolo_weight)}</code><br>
-            Cakupan: Arsitektur & Struktur Gedung
+            Cakupan: Arsitektur Gedung
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -5341,7 +5326,7 @@ if menu == "📊 Dashboard Utama & Input Data":
                     "Objek Inspeksi (Dapat Dipilih):",
                     objek_options,
                     index=default_obj_idx,
-                    help="Biarkan 'Otomatis (Deteksi AI YOLOv8)' agar model YOLOv8 mendeteksi jenis kerusakan secara langsung seperti semula, atau pilih elemen spesifik Arsitektur/Struktur."
+                    help="Biarkan 'Otomatis (Deteksi AI YOLOv8)' agar model YOLOv8 mendeteksi jenis kerusakan secara langsung seperti semula, atau pilih elemen spesifik Arsitektur."
                 )
             with col_id4:
                 tanggal_inspeksi_obj = st.date_input(
@@ -5351,24 +5336,16 @@ if menu == "📊 Dashboard Utama & Input Data":
                     help="Pilih tanggal pelaksanaan inspeksi lapangan."
                 )
 
-            col_id5, col_id6 = st.columns(2)
-            with col_id5:
-                now_curr = device_now_naive()
-                zona_curr = zona_label()
-                jam_val = st.session_state.get("inp_jam_obj", now_curr.time())
-                jam_inspeksi_obj = st.time_input(
-                    f"Jam / Waktu Inspeksi ({zona_curr}):",
-                    value=jam_val,
-                    help="Jam inspeksi real-time sesuai zona waktu perangkat Anda. Otomatis akurat dan dapat disesuaikan."
-                )
-                st.caption(f"🕒 Waktu perangkat saat ini: **{now_curr.strftime('%H:%M:%S')} {zona_curr}**")
-            with col_id6:
-                auto_coord_default = st.session_state.get("inp_koordinat") or get_auto_coordinates()
-                koordinat_input = st.text_input(
-                    "Koordinat Lokasi (Otomatis):",
-                    value=auto_coord_default,
-                    help="Terdeteksi otomatis (Latitude, Longitude). Dapat disesuaikan jika berada di titik berbeda."
-                )
+            now_curr = device_now_naive()
+            zona_curr = zona_label()
+            jam_val = st.session_state.get("inp_jam_obj", now_curr.time())
+            jam_inspeksi_obj = st.time_input(
+                f"Jam / Waktu Inspeksi ({zona_curr}):",
+                value=jam_val,
+                help="Jam inspeksi real-time sesuai zona waktu perangkat Anda. Otomatis akurat dan dapat disesuaikan."
+            )
+            st.caption(f"🕒 Waktu perangkat saat ini: **{now_curr.strftime('%H:%M:%S')} {zona_curr}**")
+            koordinat_input = st.session_state.get("inp_koordinat") or get_auto_coordinates()
 
             st.components.v1.html("""
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: #334155; display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;">
@@ -6107,7 +6084,17 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
         # Fitur Filter Data
         col_f1, col_f2 = st.columns([1, 2])
         with col_f1:
-            daftar_elemen = ["Semua Elemen"] + sorted(list(set(r["elemen_gedung"] for r in records)))
+            _struktur_elemen_excluded = {
+                "Balok Beton Bertulang",
+                "Kolom Struktur Beton",
+                "Pelat Lantai / Dak Beton",
+                "Pelat Atap / Dak Beton",
+            }
+            daftar_elemen = ["Semua Elemen"] + sorted(list(set(
+                r["elemen_gedung"] for r in records
+                if r.get("elemen_gedung") not in _struktur_elemen_excluded
+                and "struktur" not in str(r.get("elemen_gedung", "")).lower()
+            )))
             selected_filter = st.selectbox("Filter Elemen Gedung:", daftar_elemen)
         with col_f2:
             search_query = st.text_input("Cari kata kunci (gedung, lokasi, surveyor, jenis kerusakan, kode AHSP):", "")
@@ -6209,20 +6196,6 @@ elif menu == "📜 Riwayat Inspeksi Gedung":
                         st.rerun()
                     else:
                         st.error("Kata kunci verifikasi salah. Penghapusan dibatalkan demi keamanan data.")
-
-        # -----------------------------------------------------------------------------------------
-        # FITUR 5: PRATINJAU DOKUMEN LAPORAN LENGKAP PDF (IN-APP PDF VIEWER)
-        # -----------------------------------------------------------------------------------------
-        with st.expander("📑 Pratinjau Dokumen Laporan Lengkap PDF (In-App PDF Viewer)", expanded=False):
-            b64_all_pdf = base64.b64encode(pdf_data).decode('utf-8')
-            pdf_all_embed_html = (
-                f'<iframe src="data:application/pdf;base64,{b64_all_pdf}#toolbar=1&navpanes=0" '
-                f'width="100%" height="650" type="application/pdf" '
-                f'style="border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">'
-                f'</iframe>'
-            )
-            st.markdown(pdf_all_embed_html, unsafe_allow_html=True)
-            st.caption("ℹ️ *Pratinjau dokumen laporan audit pemeliharaan gedung resmi format A4 tanpa berpindah aplikasi.*")
 
 
 # ==================================================================================================
